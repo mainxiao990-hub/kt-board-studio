@@ -1,0 +1,57 @@
+# ==============================================================================
+# KT Board Studio - Strict Local Git Protection (.gitignore)
+# Track ONLY code, JSON configs, and text docs (scripts/, config/, SOP.md, README.md).
+# Strictly ignore all binary assets, masters, client orders, ZIPs, and generated web output.
+# ==============================================================================
+
+# 1. All SKU raw assets, references, masters, client orders, showcases, and delivery ZIPs
+sets/*/00_raw_ingest/
+sets/*/01_ref/
+sets/*/02_master/
+sets/*/03_orders/
+sets/*/04_showcase_xhs/
+sets/*/05_delivery_zip/
+sets/
+
+# 2. Generated offline catalog site
+menu_site/
+
+# 3. Binary font files, ICC color profiles, and watermark PNGs (keep README & LICENSE txt)
+assets/fonts/*.ttf
+assets/fonts/*.otf
+assets/fonts/*.woff
+assets/fonts/*.woff2
+assets/icc/*.icc
+assets/icc/*.icm
+assets/watermark_logo/*.png
+assets/watermark_logo/*.jpg
+
+# 4. Optional local CLI executables / tools
+tools/
+
+# 5. Python bytecode, caches, virtualenvs, and OS junk
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 6. Safety catch-all for stray large print/design binaries
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.tif
+*.tiff
+*.pdf
+*.svg
+*.zip
+*.7z
+*.fig
+*.cdr
+*.psd
+*.ai

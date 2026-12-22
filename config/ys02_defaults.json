@@ -1,0 +1,130 @@
+{
+  "set_id": "YS-02",
+  "set_name": "圣诞平安果",
+  "delivery_mode": "A_FIXED_PRINT_PACK_ONLY",
+  "dpi": 100,
+  "bleed_mm": 10.0,
+  "color_mode": "RGB",
+  "alpha_policy": "opaque_rgb",
+  "typography": {
+    "nickname_font_file": "ResourceHanRoundedCN-Bold.ttf",
+    "nickname_font_family": "YS01CommercialFont",
+    "fallback_font_stack": "'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif",
+    "default_nickname": "小糯米",
+    "default_subtitle": "",
+    "base_font_size_mm": 52.8,
+    "max_chars_before_shrink": 4
+  },
+  "pieces": {
+    "main_board": {
+      "label": "圣诞平安果主背景板（矩形裁切）",
+      "template_file": "ys02_main_template.svg",
+      "trim_width_mm": 1500.0,
+      "trim_height_mm": 2000.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 1520.0,
+      "canvas_height_mm": 2020.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "rectangle",
+      "cut_offset_mm": 0.0,
+      "photo_slots": []
+    },
+    "standee_left_apple": {
+      "label": "左侧大苹果立牌",
+      "template_file": "ys02_standee_left_apple_template.svg",
+      "trim_width_mm": 720.0,
+      "trim_height_mm": 760.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 740.0,
+      "canvas_height_mm": 780.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 6.0,
+      "artwork_placed_mm": [
+        678.61,
+        720.0
+      ],
+      "cutline_outer_bbox_mm": [
+        681.0,
+        721.5
+      ],
+      "photo_slots": []
+    },
+    "standee_top_slice": {
+      "label": "顶部小苹果瓣立牌",
+      "template_file": "ys02_standee_top_slice_template.svg",
+      "trim_width_mm": 340.0,
+      "trim_height_mm": 360.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 360.0,
+      "canvas_height_mm": 380.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 6.0,
+      "artwork_placed_mm": [
+        286.49,
+        320.0
+      ],
+      "cutline_outer_bbox_mm": [
+        289.0,
+        322.0
+      ],
+      "photo_slots": []
+    },
+    "standee_right_stack": {
+      "label": "右侧六片叠拼立牌（含聖誕節）",
+      "template_file": "ys02_standee_right_stack_template.svg",
+      "trim_width_mm": 740.0,
+      "trim_height_mm": 1000.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 760.0,
+      "canvas_height_mm": 1020.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 6.0,
+      "artwork_placed_mm": [
+        696.66,
+        960.0
+      ],
+      "cutline_outer_bbox_mm": [
+        698.5,
+        961.5
+      ],
+      "photo_slots": []
+    }
+  },
+  "showcase": {
+    "width_px": 1080,
+    "height_px": 1440,
+    "aspect_ratio": "3:4",
+    "background_hex": "#F7F3EC"
+  },
+  "delivery_security": {
+    "forbidden_extensions": [
+      ".fig",
+      ".json",
+      ".ttf",
+      ".otf",
+      ".woff",
+      ".woff2",
+      ".py",
+      ".md"
+    ],
+    "forbidden_name_fragments": [
+      "00_raw_ingest",
+      "01_ref",
+      "02_master",
+      "artwork",
+      "defaults",
+      "input_photos",
+      "manifest",
+      "master",
+      "order.json",
+      "qa_visual",
+      "raw",
+      "template"
+    ]
+  },
+  "has_dynamic_text": false,
+  "has_photo_slots": false
+}

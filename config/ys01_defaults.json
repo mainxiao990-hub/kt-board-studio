@@ -1,0 +1,254 @@
+{
+  "set_id": "YS-01",
+  "set_name": "奶油蓝手绘蛋糕 · 12月龄周岁宴落地背景板（主板 + 左勺贴片 + 右叉贴片）",
+  "delivery_mode": "A_CUSTOM_PRINT_PACK_ONLY",
+  "dpi": 100,
+  "bleed_mm": 10.0,
+  "color_mode": "RGB",
+  "alpha_policy": "opaque_rgb",
+  "typography": {
+    "nickname_font_file": "ResourceHanRoundedCN-Bold.ttf",
+    "nickname_font_family": "YS01CommercialFont",
+    "fallback_font_stack": "'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif",
+    "default_nickname": "小糯米",
+    "default_subtitle": "",
+    "base_font_size_mm": 52.8,
+    "max_chars_before_shrink": 4
+  },
+  "pieces": {
+    "main_board": {
+      "label": "落地主板（12月龄周岁蛋糕）",
+      "template_file": "ys01_main_template.svg",
+      "trim_width_mm": 1700.0,
+      "trim_height_mm": 2100.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 1720.0,
+      "canvas_height_mm": 2120.0,
+      "cutline_layer_id": "cutline_contour",
+      "nickname_element_id": "nickname_text",
+      "subtitle_element_id": "subtitle_text",
+      "photo_slots": [
+        {
+          "id": "slot_01",
+          "image_id": "img_slot_01",
+          "clip_id": "clip_slot_01",
+          "month": 1,
+          "label": "1 month",
+          "cx_mm": 505.75,
+          "cy_mm": 1117.43,
+          "r_mm": 77.56,
+          "angle_cw_12": 300.2
+        },
+        {
+          "id": "slot_02",
+          "image_id": "img_slot_02",
+          "clip_id": "clip_slot_02",
+          "month": 2,
+          "label": "2 month",
+          "cx_mm": 682.73,
+          "cy_mm": 1031.36,
+          "r_mm": 77.7,
+          "angle_cw_12": 328.3
+        },
+        {
+          "id": "slot_03",
+          "image_id": "img_slot_03",
+          "clip_id": "clip_slot_03",
+          "month": 3,
+          "label": "3 month",
+          "cx_mm": 865.29,
+          "cy_mm": 980.57,
+          "r_mm": 77.57,
+          "angle_cw_12": 0.0
+        },
+        {
+          "id": "slot_04",
+          "image_id": "img_slot_04",
+          "clip_id": "clip_slot_04",
+          "month": 4,
+          "label": "4 month",
+          "cx_mm": 1057.36,
+          "cy_mm": 1024.0,
+          "r_mm": 77.55,
+          "angle_cw_12": 32.4
+        },
+        {
+          "id": "slot_05",
+          "image_id": "img_slot_05",
+          "clip_id": "clip_slot_05",
+          "month": 5,
+          "label": "5 month",
+          "cx_mm": 1230.24,
+          "cy_mm": 1122.33,
+          "r_mm": 77.64,
+          "angle_cw_12": 60.8
+        },
+        {
+          "id": "slot_06",
+          "image_id": "img_slot_06",
+          "clip_id": "clip_slot_06",
+          "month": 6,
+          "label": "6 month",
+          "cx_mm": 1276.06,
+          "cy_mm": 1331.52,
+          "r_mm": 77.55,
+          "angle_cw_12": 90.7
+        },
+        {
+          "id": "slot_07",
+          "image_id": "img_slot_07",
+          "clip_id": "clip_slot_07",
+          "month": 7,
+          "label": "7 month",
+          "cx_mm": 1234.27,
+          "cy_mm": 1539.97,
+          "r_mm": 77.62,
+          "angle_cw_12": 120.0
+        },
+        {
+          "id": "slot_08",
+          "image_id": "img_slot_08",
+          "clip_id": "clip_slot_08",
+          "month": 8,
+          "label": "8 month",
+          "cx_mm": 1046.11,
+          "cy_mm": 1625.81,
+          "r_mm": 77.68,
+          "angle_cw_12": 148.8
+        },
+        {
+          "id": "slot_09",
+          "image_id": "img_slot_09",
+          "clip_id": "clip_slot_09",
+          "month": 9,
+          "label": "9 month",
+          "cx_mm": 859.99,
+          "cy_mm": 1647.36,
+          "r_mm": 77.58,
+          "angle_cw_12": 180.9
+        },
+        {
+          "id": "slot_10",
+          "image_id": "img_slot_10",
+          "clip_id": "clip_slot_10",
+          "month": 10,
+          "label": "10 month",
+          "cx_mm": 672.14,
+          "cy_mm": 1629.4,
+          "r_mm": 77.56,
+          "angle_cw_12": 212.5
+        },
+        {
+          "id": "slot_11",
+          "image_id": "img_slot_11",
+          "clip_id": "clip_slot_11",
+          "month": 11,
+          "label": "11 month",
+          "cx_mm": 496.47,
+          "cy_mm": 1539.98,
+          "r_mm": 77.58,
+          "angle_cw_12": 239.9
+        },
+        {
+          "id": "slot_12",
+          "image_id": "img_slot_12",
+          "clip_id": "clip_slot_12",
+          "month": 12,
+          "label": "12 month",
+          "cx_mm": 453.56,
+          "cy_mm": 1330.59,
+          "r_mm": 77.6,
+          "angle_cw_12": 269.5
+        }
+      ],
+      "cut_offset_mm": 5.0,
+      "slot_start_angle_cw_deg": 290.0,
+      "artwork_placed_mm": [
+        1670.13,
+        2090.0
+      ],
+      "nickname_box_mm": {
+        "x": 669.46,
+        "y": 1920.63,
+        "w": 298.05,
+        "h": 85.09,
+        "outer_x": 649.13,
+        "outer_y": 1907.2,
+        "outer_w": 338.69,
+        "outer_h": 111.96
+      }
+    },
+    "left_spoon": {
+      "label": "左勺贴片",
+      "template_file": "ys01_spoon_template.svg",
+      "trim_width_mm": 300.0,
+      "trim_height_mm": 720.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 320.0,
+      "canvas_height_mm": 740.0,
+      "cutline_layer_id": "cutline_contour",
+      "photo_slots": [],
+      "cut_offset_mm": 10.0,
+      "artwork_placed_mm": [
+        225.95,
+        664.0
+      ],
+      "cutline_outer_bbox_mm": [
+        244.5,
+        683.0
+      ]
+    },
+    "right_fork": {
+      "label": "右叉贴片",
+      "template_file": "ys01_fork_template.svg",
+      "trim_width_mm": 300.0,
+      "trim_height_mm": 720.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 320.0,
+      "canvas_height_mm": 740.0,
+      "cutline_layer_id": "cutline_contour",
+      "photo_slots": [],
+      "cut_offset_mm": 10.0,
+      "artwork_placed_mm": [
+        193.04,
+        664.0
+      ],
+      "cutline_outer_bbox_mm": [
+        211.5,
+        683.0
+      ]
+    }
+  },
+  "showcase": {
+    "width_px": 1080,
+    "height_px": 1440,
+    "aspect_ratio": "3:4",
+    "background_hex": "#F7F3EC"
+  },
+  "delivery_security": {
+    "forbidden_extensions": [
+      ".fig",
+      ".json",
+      ".ttf",
+      ".otf",
+      ".woff",
+      ".woff2",
+      ".py",
+      ".md"
+    ],
+    "forbidden_name_fragments": [
+      "00_raw_ingest",
+      "01_ref",
+      "02_master",
+      "artwork",
+      "defaults",
+      "input_photos",
+      "manifest",
+      "master",
+      "order.json",
+      "qa_visual",
+      "raw",
+      "template"
+    ]
+  }
+}
