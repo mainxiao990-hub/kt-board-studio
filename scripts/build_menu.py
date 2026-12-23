@@ -184,7 +184,7 @@ def build_product_records(
         total_photo_slots = get_total_photo_slots(eng)
         sku_mode = get_sku_mode(eng)
         has_photo_slots = sku_mode == "photo_custom"
-        has_dynamic_text = sku_mode in ("photo_custom", "text_only")
+        has_dynamic_text = sku_mode in ("photo_custom", "text_only", "text_custom")
         dpi = int(eng.get("dpi", 100))
         bleed_mm = int(eng.get("bleed_mm", 10))
 
@@ -196,10 +196,10 @@ def build_product_records(
         if has_photo_slots or has_dynamic_text:
             custom_parts = []
             if has_dynamic_text:
-                custom_parts.append("代改宝宝昵称")
+                custom_parts.append("代改专属称呼/昵称")
             if has_photo_slots:
-                custom_parts.append(f"{total_photo_slots} 张月龄照精裁填入")
-            custom_summary = " + ".join(custom_parts)
+                custom_parts.append(f"{total_photo_slots} 张照片精裁填入")
+            custom_summary = " + ".join(custom_parts) if has_photo_slots else "改字定制款（代改专属称呼，无需提供照片）"
         else:
             custom_summary = "固定成品电子包（无需改字填图，拍下即发）"
 

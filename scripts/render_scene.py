@@ -249,6 +249,70 @@ def extract_diecut_piece_rgba(
     }
 
 
+def extract_multi_cutout_pieces_rgba(
+    print_png_path: Path,
+    cutline_svg_path: Path,
+    piece_cfg: dict[str, Any],
+) -> list[dict[str, Any]]:
+    """
+    Extract EACH individual closed vector path from a multi-piece accessory sheet
+    (e.g. YS-04 standee_binder_rings with 7 closed capsule paths), sorted top-to-bottom.
+    """
+    tree = etree.parse(str(cutline_svg_path))
+    root = tree.getroot()
+    vb_parts = [float(v) for v in (root.get("viewBox") or "").split()]
+    if len(vb_parts) != 4:
+        vb_x, vb_y = 0.0, 0.0
+        vb_w, vb_h = float(piece_cfg["canvas_width_mm"]), float(piece_cfg["canvas_height_mm"])
+    else:
+        vb_x, vb_y, vb_w, vb_h = vb_parts
+
+    path_ds = root.xpath(".//*[local-name()='path']/@d")
+    with Image.open(print_png_path) as im:
+        rgb = np.asarray(im.convert("RGB"), dtype=np.uint8)
+    img_h, img_w = rgb.shape[:2]
+    sx = img_w / vb_w
+    sy = img_h / vb_h
+
+    items: list[dict[str, Any]] = []
+    for d_str in path_ds:
+        contours = sample_svg_path_points(str(d_str), curve_steps=32)
+        if not contours:
+            continue
+        c_mm = contours[0]
+        min_x_mm, min_y_mm = float(c_mm[:, 0].min()), float(c_mm[:, 1].min())
+        max_x_mm, max_y_mm = float(c_mm[:, 0].max()), float(c_mm[:, 1].max())
+        pad_px = 4
+        x0 = max(0, int(math.floor((min_x_mm - vb_x) * sx)) - pad_px)
+        y0 = max(0, int(math.floor((min_y_mm - vb_y) * sy)) - pad_px)
+        x1 = min(img_w, int(math.ceil((max_x_mm - vb_x) * sx)) + pad_px)
+        y1 = min(img_h, int(math.ceil((max_y_mm - vb_y) * sy)) + pad_px)
+        crop_rgb = rgb[y0:y1, x0:x1]
+        cw, ch = x1 - x0, y1 - y0
+        ss = 2
+        mask_hi = np.zeros((ch * ss, cw * ss), dtype=np.uint8)
+        pts = np.empty_like(c_mm)
+        pts[:, 0] = ((c_mm[:, 0] - vb_x) * sx - x0) * ss
+        pts[:, 1] = ((c_mm[:, 1] - vb_y) * sy - y0) * ss
+        cv2.fillPoly(mask_hi, [np.round(pts).astype(np.int32)], 255, lineType=cv2.LINE_AA)
+        mask = cv2.resize(mask_hi, (cw, ch), interpolation=cv2.INTER_AREA)
+
+        ys, xs = np.where(mask > 4)
+        tx0, ty0 = max(0, int(xs.min()) - 1), max(0, int(ys.min()) - 1)
+        tx1, ty1 = min(cw, int(xs.max()) + 2), min(ch, int(ys.max()) + 2)
+        rgba = np.dstack([crop_rgb[ty0:ty1, tx0:tx1], mask[ty0:ty1, tx0:tx1]])
+        items.append(
+            {
+                "rgba": Image.fromarray(rgba, mode="RGBA"),
+                "cy_mm": (min_y_mm + max_y_mm) / 2.0,
+                "actual_w_mm": (tx1 - tx0) / sx,
+                "actual_h_mm": (ty1 - ty0) / sy,
+            }
+        )
+    items.sort(key=lambda d: d["cy_mm"])
+    return items
+
+
 # ---------------------------------------------------------------------------
 # 2. Scene Backdrop Loader (Real Room Photo + Crisp Upscale)
 # ---------------------------------------------------------------------------
@@ -288,18 +352,19 @@ def render_5mm_kt_board_layer(
     alpha = arr[:, :, 3] / 255.0
     rgb = arr[:, :, 0:3].copy()
 
-    # Subtle matte ambient light falloff away from primary window direction (light_dir = -shadow_dir_x)
+    # Physically plausible matte-KT studio illumination matching room light (right window + top cove wash)
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
     xn = xx / float(max(1, w))
     yn = yy / float(max(1, h))
     lit_grad = xn if shadow_dir_x > 0 else (1.0 - xn)
 
-    # Extremely restrained luminance + subtle warm ambient daylight white-point roll-off (no yellowing/greying)
-    shade = 0.986 - 0.024 * (0.65 * lit_grad + 0.35 * yn)
-    floor_bounce = np.clip((yn - 0.88) / 0.12, 0.0, 1.0)
-    rgb[:, :, 0] = np.clip(rgb[:, :, 0] * shade + floor_bounce * 2.4, 0, 249)
-    rgb[:, :, 1] = np.clip(rgb[:, :, 1] * (shade * 0.996) + floor_bounce * 1.3, 0, 246)
-    rgb[:, :, 2] = np.clip(rgb[:, :, 2] * (shade * 0.989) - floor_bounce * 1.2, 0, 241)
+    # Match real hotel room ambient exposure (avoid glowing digital screen white; gentle top-right -> bottom-left falloff)
+    shade = 0.968 - 0.058 * (0.58 * lit_grad + 0.42 * yn)
+    # Subtle warm beige carpet bounce along bottom 9% of matte KT board
+    floor_bounce = np.clip((yn - 0.90) / 0.10, 0.0, 1.0)
+    rgb[:, :, 0] = np.clip(rgb[:, :, 0] * shade + floor_bounce * 3.0, 0, 242)
+    rgb[:, :, 1] = np.clip(rgb[:, :, 1] * (shade * 0.994) + floor_bounce * 1.4, 0, 238)
+    rgb[:, :, 2] = np.clip(rgb[:, :, 2] * (shade * 0.985) - floor_bounce * 1.8, 0, 231)
 
     # Build 5mm extruded foam-core edge stepping along shadow side
     edge_canvas = np.zeros((out_h, out_w, 4), dtype=np.float32)
@@ -536,11 +601,11 @@ def composite_rgba_onto_rgb(
 # ---------------------------------------------------------------------------
 
 def load_studio_font(project_root: Path, defaults: dict[str, Any], size_px: int) -> ImageFont.FreeTypeFont:
+    # Always prefer ResourceHanRoundedCN-Bold.ttf for uniform studio watermark & UI chrome (full CJK + · glyph coverage)
+    candidates = [project_root / "assets" / "fonts" / "ResourceHanRoundedCN-Bold.ttf"]
     font_file = str((defaults.get("typography") or {}).get("nickname_font_file") or "").strip()
-    candidates = []
     if font_file:
         candidates.append(project_root / "assets" / "fonts" / font_file)
-    candidates.append(project_root / "assets" / "fonts" / "ResourceHanRoundedCN-Bold.ttf")
     for p in candidates:
         if p.exists():
             return ImageFont.truetype(str(p), size=size_px)
@@ -627,6 +692,7 @@ def apply_bottom_frosted_bar(
     defaults: dict[str, Any],
     set_id: str,
     set_name: str,
+    custom_footer: str = "",
 ) -> Image.Image:
     """
     Overlay a restrained bottom frosted glass boundary declaration bar (well below standee feet):
@@ -670,7 +736,11 @@ def apply_bottom_frosted_bar(
         width=2,
     )
 
-    footer_text = f"{set_id} {set_name} · 1:1 物理比例示意｜仅售电子设计稿，不含气球/道具等实体"
+    footer_text = (
+        custom_footer.strip()
+        if custom_footer.strip()
+        else f"{set_id} {set_name} · 1:1 物理比例示意｜仅售电子设计稿，不含气球/道具等实体"
+    )
     # Auto-fit restrained font size to fit comfortably inside pill padding
     max_text_w = (bx1 - bx0) - 64
     font_size = max(18, int(round(W * 0.0155)))
@@ -738,7 +808,20 @@ def render_scene_for_order(
     # 2) Compute clean real-scale 1:1 physical layout in mm (single uniform px_per_mm scale!)
     piece_keys = list(pieces_cfg.keys())
     layout_plan: list[dict[str, Any]] = []
-    if set(piece_keys) == {"main_toast", "standee_spoon", "standee_jam_jar", "standee_fork"}:
+    is_ys04_notebook = set(piece_keys) == {"left_page", "right_page", "standee_binder_rings"}
+    if is_ys04_notebook:
+        # YS-04: Assembled giant open spiral notebook (left_page + 76mm binding gap + right_page;
+        # 7 colorful 3D binder rings extracted individually and mounted across the exact punch holes!)
+        asm = defaults.get("assembly_meta") or {}
+        asm_gap_mm = float(asm.get("assembled_gap_mm", 76.0))
+        w_left = cutouts["left_page"]["actual_w_mm"]
+        w_right = cutouts["right_page"]["actual_w_mm"]
+        total_w_mm = w_left + asm_gap_mm + w_right
+        layout_plan = [
+            {"key": "left_page", "x_mm": 0.0, "z_order": 0, "ground_offset_px": 0, "depth_shadow": False},
+            {"key": "right_page", "x_mm": w_left + asm_gap_mm, "z_order": 1, "ground_offset_px": 0, "depth_shadow": False},
+        ]
+    elif set(piece_keys) == {"main_toast", "standee_spoon", "standee_jam_jar", "standee_fork"}:
         # YS-03: 4-piece side-by-side toast & jam party set
         cur_x_mm = 0.0
         for idx, key in enumerate(["standee_spoon", "main_toast", "standee_jam_jar", "standee_fork"]):
@@ -858,6 +941,25 @@ def render_scene_for_order(
         shadow_dir_x=shadow_dir_x,
     )
 
+    # 5b) YS-04 assembled mode: realistic deep ambient-occlusion shadow trapped inside the narrow 7cm binding gap!
+    if is_ys04_notebook:
+        lp = next(p for p in placements if p["key"] == "left_page")
+        rp = next(p for p in placements if p["key"] == "right_page")
+        H, W = scene_rgb.shape[:2]
+        gap_x0 = max(0, lp["x"] + lp["w"] - 4)
+        gap_x1 = min(W, rp["x"] + 4)
+        gap_y0 = max(0, lp["y"] + 2)
+        gap_y1 = min(H, lp["ground_y"] + 4)
+        if gap_x1 > gap_x0 and gap_y1 > gap_y0:
+            gap_ao = np.zeros((H, W), dtype=np.float32)
+            # Stronger trapped ambient shadow inside the deep narrow slot between the two 2m boards
+            gap_ao[gap_y0:gap_y1, gap_x0:gap_x1] = 1.0
+            gap_ao = cv2.GaussianBlur(gap_ao, (0, 0), sigmaX=7.0, sigmaY=8.0)
+            # Gradually slightly deeper toward bottom where floor/board blocks ceiling cove light
+            yy_norm = np.clip((np.arange(H, dtype=np.float32)[:, None] - gap_y0) / max(1.0, float(gap_y1 - gap_y0)), 0.0, 1.0)
+            gap_ao *= (0.36 + 0.16 * yy_norm)
+            add_shadow_layer(scene_rgb, gap_ao, (72.0, 64.0, 56.0))
+
     # 6) Composite 5mm matte KT boards cleanly onto scene (back-to-front)
     for p in placements:
         composite_rgba_onto_rgb(
@@ -868,6 +970,68 @@ def render_scene_for_order(
             cast_depth_shadow_onto_prev=p["depth_shadow"],
             shadow_dir_x=shadow_dir_x,
         )
+
+    # 6b) YS-04 assembled mode: mount the 7 extracted 3D matte cylindrical binder rings curling INTO the punch holes!
+    if is_ys04_notebook:
+        ring_png = output_dir / f"{prefix}_standee_binder_rings_print.png"
+        ring_svg = output_dir / f"{prefix}_standee_binder_rings_cutline.svg"
+        rings = extract_multi_cutout_pieces_rgba(ring_png, ring_svg, pieces_cfg["standee_binder_rings"])
+        asm = defaults.get("assembly_meta") or {}
+        hole_ys = list(asm.get("hole_y_mm") or [455.0, 655.0, 855.0, 1055.0, 1255.0, 1455.0, 1655.0])
+        lp = next(p for p in placements if p["key"] == "left_page")
+        rp = next(p for p in placements if p["key"] == "right_page")
+        bleed_mm = float(pieces_cfg["left_page"].get("bleed_mm", 10.0))
+        hole_inset_mm = float(asm.get("hole_inset_from_inner_trim_mm", 78.0))
+        seam_cx = ((lp["x"] + lp["w"]) + rp["x"]) / 2.0
+
+        # True hole-insertion width: ends stop near hole centers so dark black hole crescents wrap around BOTH tips!
+        left_hole_cx = (lp["x"] + lp["w"]) - hole_inset_mm * px_per_mm
+        right_hole_cx = rp["x"] + hole_inset_mm * px_per_mm
+        mounted_rw = max(12, int(round((right_hole_cx - left_hole_cx) + 6.0 * px_per_mm)))
+
+        H, W = scene_rgb.shape[:2]
+        for ring_item, hy_canvas_mm in zip(rings, hole_ys):
+            rh = max(6, int(round(ring_item["actual_h_mm"] * px_per_mm * 0.90)))
+            ring_scaled = ring_item["rgba"].resize((mounted_rw, rh), Image.Resampling.LANCZOS)
+
+            # Apply subtle 3D curved-tube end shading & ambient exposure match so tips genuinely curve INTO the holes
+            rarr = np.asarray(ring_scaled, dtype=np.float32)
+            rx_n = np.linspace(-1.0, 1.0, mounted_rw, dtype=np.float32)[None, :]
+            # Soft cylindrical curvature darkening at far left/right tips where ring dives into the punch holes
+            end_curve = 1.0 - 0.24 * (np.abs(rx_n) ** 3.2)
+            # Gentle room light match (brighter right curtain, slightly shaded left)
+            room_lit = 0.97 + 0.04 * (rx_n if shadow_dir_x < 0 else -rx_n)
+            mod = (end_curve * room_lit)[:, :, None]
+            rarr[:, :, 0:3] = np.clip(rarr[:, :, 0:3] * mod, 0, 245)
+            ring_shaded = Image.fromarray(rarr.astype(np.uint8), mode="RGBA")
+
+            rx0 = int(round(seam_cx - mounted_rw / 2.0))
+            ry_center = lp["y"] + (float(hy_canvas_mm) - bleed_mm) * px_per_mm
+            ry0 = int(round(ry_center - rh / 2.0))
+
+            # Realistic downward + slight-left cast shadow onto pages & deep inside the center binding gap
+            sh = np.zeros((H, W), dtype=np.float32)
+            ring_a = np.asarray(ring_shaded.split()[-1], dtype=np.float32) / 255.0
+            sx0 = rx0 + int(round(2.5 * shadow_dir_x))
+            sy0 = ry0 + 7
+            dx0, dy0 = max(0, sx0), max(0, sy0)
+            dx1, dy1 = min(W, sx0 + mounted_rw), min(H, sy0 + rh)
+            if dx1 > dx0 and dy1 > dy0:
+                sh[dy0:dy1, dx0:dx1] = ring_a[dy0 - sy0 : dy1 - sy0, dx0 - sx0 : dx1 - sx0]
+            sh = cv2.GaussianBlur(sh, (0, 0), sigmaX=5.5, sigmaY=5.0)
+            add_shadow_layer(scene_rgb, sh * 0.42, (42.0, 35.0, 28.0))
+
+            # Tight AO dark crease directly under the ring's lower rim
+            sh_tight = np.zeros((H, W), dtype=np.float32)
+            sy_t = ry0 + 3
+            dy0_t, dy1_t = max(0, sy_t), min(H, sy_t + rh)
+            dx0_t, dx1_t = max(0, rx0), min(W, rx0 + mounted_rw)
+            if dx1_t > dx0_t and dy1_t > dy0_t:
+                sh_tight[dy0_t:dy1_t, dx0_t:dx1_t] = ring_a[dy0_t - sy_t : dy1_t - sy_t, dx0_t - rx0 : dx1_t - rx0]
+            sh_tight = cv2.GaussianBlur(sh_tight, (0, 0), sigmaX=2.2, sigmaY=2.0)
+            add_shadow_layer(scene_rgb, sh_tight * 0.30, (32.0, 26.0, 20.0))
+
+            composite_rgba_onto_rgb(scene_rgb, ring_shaded, x=rx0, y=ry0)
 
     final_rgb = Image.fromarray(np.clip(scene_rgb, 0, 255).astype(np.uint8), mode="RGB")
 
@@ -962,10 +1126,43 @@ def main() -> int:
     )
     parser.add_argument("--width", type=int, default=1500, help="Output canvas width in px (default: 1500)")
     parser.add_argument("--height", type=int, default=2000, help="Output canvas height in px (default: 2000)")
+    parser.add_argument(
+        "--staged-photo",
+        type=Path,
+        default=None,
+        help="Optional pre-staged photorealistic venue image to wrap with unified studio watermark & bottom boundary bar",
+    )
+    parser.add_argument("--footer-note", type=str, default="", help="Optional custom bottom frosted bar text")
     parser.add_argument("--output", type=Path, default=None, help="Optional explicit output PNG path")
     args = parser.parse_args()
 
     project_root = get_project_root()
+    if args.staged_photo is not None:
+        _, defaults = load_sku_defaults(project_root, args.set_id)
+        op = get_order_paths(project_root, args.set_id, args.order_id)
+        wm_cfg_path = project_root / "assets" / "watermark_logo" / "watermark_config.json"
+        wm_cfg = load_json(wm_cfg_path) if wm_cfg_path.exists() else {}
+        staged_rgb = load_scene_bg_image(args.staged_photo, args.width, args.height)
+        raw_name = str(defaults.get("set_name") or args.set_id).strip()
+        short_name = raw_name.split("（")[0].split("·")[0].strip() if len(raw_name) > 14 else raw_name
+        out_rgb = apply_diagonal_watermark(staged_rgb, project_root, defaults, wm_cfg)
+        out_rgb = apply_bottom_frosted_bar(
+            out_rgb,
+            project_root=project_root,
+            defaults=defaults,
+            set_id=args.set_id,
+            set_name=short_name,
+            custom_footer=args.footer_note,
+        )
+        slug_upper = sku_slug(args.set_id).upper()
+        out_png = args.output or (op["xhs_dir"] / "scene_mockups" / f"{slug_upper}_scene_preview.png")
+        out_png.parent.mkdir(parents=True, exist_ok=True)
+        out_rgb.save(out_png, format="PNG", optimize=True)
+        out_jpg = out_png.with_suffix(".jpg")
+        out_rgb.save(out_jpg, format="JPEG", quality=90, optimize=True, progressive=True)
+        print(f"[DONE] Wrapped staged scene photo -> {out_png} ({out_png.stat().st_size/1024/1024:.2f} MB) & {out_jpg} ({out_jpg.stat().st_size/1024:.1f} KB)")
+        return 0
+
     info = render_scene_for_order(
         project_root=project_root,
         set_id=args.set_id,

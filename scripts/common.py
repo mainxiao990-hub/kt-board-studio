@@ -20,7 +20,7 @@ MM_PER_INCH = 25.4
 PT_PER_INCH = 72.0
 IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tif", ".tiff"}
 
-VALID_SKU_MODES = ("photo_custom", "fixed_set", "text_only")
+VALID_SKU_MODES = ("photo_custom", "fixed_set", "text_only", "text_custom")
 
 
 def get_project_root() -> Path:
@@ -171,6 +171,8 @@ def get_primary_piece_key(defaults: dict[str, Any]) -> str:
     pieces = defaults.get("pieces") or {}
     if "main_board" in pieces:
         return "main_board"
+    if "left_page" in pieces:
+        return "left_page"
     for k in pieces.keys():
         if k.startswith("main"):
             return k

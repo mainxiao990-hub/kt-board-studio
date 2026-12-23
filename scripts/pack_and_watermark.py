@@ -56,7 +56,7 @@ def build_print_guide_text(
     dpi: int,
     prefix: str,
 ) -> str:
-    has_dynamic_text = get_sku_mode(defaults) in ("photo_custom", "text_only")
+    has_dynamic_text = get_sku_mode(defaults) in ("photo_custom", "text_only", "text_custom")
     dyn_fields = get_dynamic_text_fields(defaults)
     if dyn_fields:
         parts = []
@@ -135,7 +135,7 @@ def build_print_guide_html(
     dpi: int,
     prefix: str,
 ) -> str:
-    has_dynamic_text = get_sku_mode(defaults) in ("photo_custom", "text_only")
+    has_dynamic_text = get_sku_mode(defaults) in ("photo_custom", "text_only", "text_custom")
     dyn_fields = get_dynamic_text_fields(defaults)
     if dyn_fields:
         parts = []
@@ -530,6 +530,123 @@ def build_xhs_showcase_html(
     </div>
   </div>
 
+  {wm_svg}
+</body>
+</html>
+"""
+
+    # Dedicated 3-piece open-notebook layout for YS-04 (left_page + right_page + 7 binder rings)
+    if set(piece_keys) == {"left_page", "right_page", "standee_binder_rings"}:
+        lp_png = output_dir / f"{prefix}_left_page_print.png"
+        rp_png = output_dir / f"{prefix}_right_page_print.png"
+        br_png = output_dir / f"{prefix}_standee_binder_rings_print.png"
+        lp_vb, lp_d = extract_cutline_path_d(output_dir / f"{prefix}_left_page_cutline.svg")
+        rp_vb, rp_d = extract_cutline_path_d(output_dir / f"{prefix}_right_page_cutline.svg")
+        br_vb, br_d = extract_cutline_path_d(output_dir / f"{prefix}_standee_binder_rings_cutline.svg")
+        lp_vbp, rp_vbp, br_vbp = lp_vb.split(), rp_vb.split(), br_vb.split()
+        lp_uri = image_to_resized_data_uri(lp_png, 900)
+        rp_uri = image_to_resized_data_uri(rp_png, 900)
+        br_uri = image_to_resized_data_uri(br_png, 700)
+        rec_raw = str(order_cfg.get("recipient") or order_cfg.get("baby_nickname") or "朋友").strip()
+        rec_disp = html.escape(rec_raw if (rec_raw.startswith("[") and rec_raw.endswith("]")) else f"[{rec_raw}]")
+        set_name = html.escape(str(defaults["set_name"]))
+        return f"""<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  * {{ box-sizing: border-box; }}
+  html, body {{
+    margin: 0; padding: 0; width: {w_px}px; height: {h_px}px; overflow: hidden;
+    background: radial-gradient(circle at 50% 24%, #FFFDF9 0%, #F7F3EC 72%, #EDE5D7 100%);
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+    position: relative;
+  }}
+  .frame {{
+    position: relative; width: 100%; height: 100%; padding: 54px 42px 46px 42px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }}
+  .top-header {{ text-align: center; }}
+  .pill {{
+    display: inline-block; background: #FDECE9; color: #A62925; border: 1.5px solid #F0BDB8;
+    border-radius: 999px; padding: 7px 22px; font-size: 20px; font-weight: 700; letter-spacing: 2px;
+  }}
+  .title {{ margin: 14px 0 6px 0; font-size: 38px; font-weight: 800; color: #24211E; letter-spacing: 2px; }}
+  .subtitle {{ font-size: 20px; color: #6B625A; letter-spacing: 1px; }}
+  .stage-nb {{
+    flex: 1; display: flex; align-items: center; justify-content: center; gap: 24px; padding: 14px 0;
+  }}
+  .pages-pair {{ display: flex; align-items: center; gap: 18px; }}
+  .page-card {{
+    width: 350px; filter: drop-shadow(0 16px 24px rgba(52, 42, 34, 0.20));
+    border-radius: 6px; overflow: hidden; background: #F6F3EC;
+  }}
+  .page-card svg {{ display: block; width: 100%; height: auto; }}
+  .rings-col {{
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+  }}
+  .rings-wrap {{
+    width: 210px; padding: 14px 10px; background: rgba(255,255,255,0.88);
+    border: 1.5px dashed #DFC9BE; border-radius: 14px;
+    filter: drop-shadow(0 10px 16px rgba(52, 42, 34, 0.14));
+  }}
+  .rings-wrap svg {{ display: block; width: 100%; height: auto; }}
+  .cap {{
+    font-size: 14px; font-weight: 700; color: #7C302B; background: rgba(255,253,248,0.9);
+    padding: 4px 12px; border-radius: 999px; border: 1px solid #EED5D0; white-space: nowrap;
+  }}
+  .footer-card {{
+    background: rgba(255, 253, 248, 0.94); border: 1.5px solid #E6DCD0; border-radius: 22px;
+    padding: 18px 26px; display: flex; justify-content: space-between; align-items: center;
+  }}
+  .footer-left {{ color: #24211E; font-size: 21px; font-weight: 700; }}
+  .footer-sub {{ color: #6E655D; font-size: 16px; font-weight: 500; margin-top: 4px; }}
+  .footer-badge {{
+    background: #B82925; color: #FFFFFF; padding: 10px 18px; border-radius: 14px; font-size: 18px; font-weight: 700;
+  }}
+  .watermark-overlay {{ position: absolute; inset: 0; pointer-events: none; z-index: 99; }}
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="top-header">
+      <div class="pill">{set_id} · {set_name}</div>
+      <div class="title">{set_name} 3件套</div>
+      <div class="subtitle">改字定制款（示例称呼：{rec_disp}）· 左右双页 100×200cm + 7根彩色活页环配件</div>
+    </div>
+    <div class="stage-nb">
+      <div class="pages-pair">
+        <div class="page-card">
+          <svg viewBox="{lp_vb}" xmlns="http://www.w3.org/2000/svg">
+            <defs><clipPath id="xhs_clip_lp"><path d="{lp_d}"/></clipPath></defs>
+            <image href="{lp_uri}" x="0" y="0" width="{lp_vbp[2]}" height="{lp_vbp[3]}" clip-path="url(#xhs_clip_lp)"/>
+          </svg>
+        </div>
+        <div class="page-card">
+          <svg viewBox="{rp_vb}" xmlns="http://www.w3.org/2000/svg">
+            <defs><clipPath id="xhs_clip_rp"><path d="{rp_d}"/></clipPath></defs>
+            <image href="{rp_uri}" x="0" y="0" width="{rp_vbp[2]}" height="{rp_vbp[3]}" clip-path="url(#xhs_clip_rp)"/>
+          </svg>
+        </div>
+      </div>
+      <div class="rings-col">
+        <div class="rings-wrap">
+          <svg viewBox="{br_vb}" xmlns="http://www.w3.org/2000/svg">
+            <defs><clipPath id="xhs_clip_br"><path d="{br_d}"/></clipPath></defs>
+            <image href="{br_uri}" x="0" y="0" width="{br_vbp[2]}" height="{br_vbp[3]}" clip-path="url(#xhs_clip_br)"/>
+          </svg>
+        </div>
+        <div class="cap">7根活页环配件 · 48×120cm</div>
+      </div>
+    </div>
+    <div class="footer-card">
+      <div>
+        <div class="footer-left">左/右双页各 100×200cm + 7根彩色活页环独立刀线</div>
+        <div class="footer-sub">{dpi}DPI TIFF/JPG/PNG（单边{bleed_mm}mm出血）+ 1:1 矢量刀线（兼容CDR）+ 印前说明单</div>
+      </div>
+      <div class="footer-badge">成品印刷包交付</div>
+    </div>
+  </div>
   {wm_svg}
 </body>
 </html>

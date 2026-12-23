@@ -114,6 +114,7 @@ def create_order(args: argparse.Namespace) -> int:
     nickname = (args.nickname or "").strip()
     age_val = (args.age or "").strip()
     name_val = (args.name or "").strip() or nickname
+    recipient_val = (args.recipient or "").strip() or nickname
 
     if dyn_fields:
         if "age" in dyn_field_names and not age_val:
@@ -122,7 +123,10 @@ def create_order(args: argparse.Namespace) -> int:
         if "name" in dyn_field_names and not name_val:
             print(f"[ERROR] SKU '{set_id}' requires --name or --nickname (e.g. --name \"Mia's\").", file=sys.stderr)
             return 2
-    elif sku_mode in ("photo_custom", "text_only") and not nickname:
+        if "recipient" in dyn_field_names and not recipient_val:
+            print(f"[ERROR] SKU '{set_id}' requires --recipient (e.g. --recipient \"陈小姐\").", file=sys.stderr)
+            return 2
+    elif sku_mode in ("photo_custom", "text_only", "text_custom") and not nickname:
         print(
             f"[ERROR] SKU '{set_id}' (mode={sku_mode}) requires --nickname (e.g. --nickname \"小糯米\").",
             file=sys.stderr,
@@ -170,7 +174,7 @@ def create_order(args: argparse.Namespace) -> int:
         "order_id": order_id,
         "set_id": set_id,
         "sku_mode": sku_mode,
-        "baby_nickname": nickname or name_val,
+        "baby_nickname": nickname or name_val or recipient_val,
         "subtitle": (args.subtitle or "").strip(),
         "brand_watermark": wm_text,
         "watermark_text": wm_text,
@@ -182,12 +186,16 @@ def create_order(args: argparse.Namespace) -> int:
         order_cfg["age"] = age_val
     if name_val and "name" in dyn_field_names:
         order_cfg["name"] = name_val
+    if recipient_val and "recipient" in dyn_field_names:
+        order_cfg["recipient"] = recipient_val
     save_json(op["order_json"], order_cfg)
 
     print("=" * 80, flush=True)
     print(f"[DONE] Created order {set_id} / {order_id} (mode={sku_mode})", flush=True)
     print(f"  Order Dir  : {op['order_dir']}", flush=True)
-    if nickname:
+    if recipient_val and "recipient" in dyn_field_names:
+        print(f"  Recipient  : {recipient_val}", flush=True)
+    elif nickname:
         print(f"  Nickname   : {nickname}", flush=True)
     if imported_photos:
         min_short = min(p["short_side"] for p in imported_photos)
@@ -227,6 +235,7 @@ def main() -> int:
     parser.add_argument("--nickname", default="", help="Baby/custom nickname (compatible with YS-01 and name field)")
     parser.add_argument("--age", default="", help="Dynamic age field (e.g. YS-03: --age \"5\")")
     parser.add_argument("--name", default="", help="Dynamic name field (e.g. YS-03: --name \"Mia's\")")
+    parser.add_argument("--recipient", default="", help="Dynamic recipient/honoree name (e.g. YS-04: --recipient \"陈小姐\")")
     parser.add_argument("--subtitle", default="", help="Optional subtitle override")
     parser.add_argument("--photos-dir", default="", help="Directory containing client photos (required for photo_custom)")
     parser.add_argument("--dpi", type=int, default=None, help="Optional DPI override")

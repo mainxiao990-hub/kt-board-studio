@@ -209,12 +209,14 @@ def check_cutline_piece(
         texts = root.xpath(".//*[local-name()='text']")
         paths = root.xpath(".//*[local-name()='path']")
         closed_paths = [p for p in paths if "z" in (p.get("d") or "").lower()]
-        vec_ok = len(images) == 0 and len(texts) == 0 and len(closed_paths) >= 1
+        exp_paths = int(piece_cfg.get("expected_cutline_paths", 1))
+        path_count_ok = (len(closed_paths) == exp_paths) if exp_paths > 1 else (len(closed_paths) >= 1)
+        vec_ok = len(images) == 0 and len(texts) == 0 and path_count_ok
         qa.record(
             cat,
             "svg_pure_vector",
             "PASS" if vec_ok else "FAIL",
-            f"closed_paths={len(closed_paths)}, images={len(images)}, texts={len(texts)}",
+            f"closed_paths={len(closed_paths)} (exp {exp_paths}), images={len(images)}, texts={len(texts)}",
         )
 
     if not pdf_path.exists():
@@ -238,12 +240,13 @@ def check_cutline_piece(
         )
         img_count = len(pg.get_images(full=True))
         drawing_count = len(pg.get_drawings())
-        pdf_vec_ok = img_count == 0 and drawing_count >= 1
+        exp_paths = int(piece_cfg.get("expected_cutline_paths", 1))
+        pdf_vec_ok = img_count == 0 and drawing_count >= exp_paths
         qa.record(
             cat,
             "pdf_pure_vector",
             "PASS" if pdf_vec_ok else "FAIL",
-            f"vector_drawings={drawing_count}, embedded_raster_images={img_count}",
+            f"vector_drawings={drawing_count} (exp >={exp_paths}), embedded_raster_images={img_count}",
         )
         doc.close()
 

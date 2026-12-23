@@ -1,0 +1,133 @@
+{
+  "set_id": "YS-04",
+  "set_name": "今日头条活页手账本",
+  "sku_mode": "text_custom",
+  "has_photo_slots": false,
+  "has_dynamic_text": true,
+  "delivery_mode": "A_CUSTOM_PRINT_PACK_ONLY",
+  "dpi": 100,
+  "bleed_mm": 10.0,
+  "color_mode": "RGB",
+  "alpha_policy": "opaque_rgb",
+  "typography": {
+    "nickname_font_file": "MaShanZheng-Regular.ttf",
+    "nickname_font_family": "YS04BrushFont",
+    "fallback_font_stack": "'ResourceHanRoundedCN', sans-serif",
+    "default_nickname": "朋友",
+    "default_subtitle": "",
+    "base_font_size_mm": 195.0,
+    "max_chars_before_shrink": 4
+  },
+  "assembly_meta": {
+    "hole_y_mm": [
+      485.0,
+      695.0,
+      905.0,
+      1115.0,
+      1325.0,
+      1535.0,
+      1745.0
+    ],
+    "hole_inset_from_inner_trim_mm": 74.0,
+    "assembled_gap_mm": 70.0,
+    "ring_width_mm": 270.0,
+    "ring_height_mm": 64.0
+  },
+  "pieces": {
+    "left_page": {
+      "label": "左页报头主板（HAPPY BIRTHDAY）",
+      "template_file": "ys04_left_page_template.svg",
+      "trim_width_mm": 1000.0,
+      "trim_height_mm": 2000.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 1020.0,
+      "canvas_height_mm": 2020.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "rectangle",
+      "cut_offset_mm": 0.0,
+      "expected_cutline_paths": 1,
+      "photo_slots": []
+    },
+    "right_page": {
+      "label": "右页祝福主板（含可改称呼位）",
+      "template_file": "ys04_right_page_template.svg",
+      "trim_width_mm": 1000.0,
+      "trim_height_mm": 2000.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 1020.0,
+      "canvas_height_mm": 2020.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "rectangle",
+      "cut_offset_mm": 0.0,
+      "expected_cutline_paths": 1,
+      "photo_slots": [],
+      "dynamic_texts": [
+        {
+          "field": "recipient",
+          "element_id": "recipient_text",
+          "default_value": "朋友",
+          "prefix": "[",
+          "suffix": "]",
+          "color": "#1A1A1A",
+          "font_file": "MaShanZheng-Regular.ttf",
+          "font_family": "YS04BrushFont",
+          "stroke_width_px": 18,
+          "base_font_size_mm": 212.0,
+          "letter_spacing_ratio": 0.03,
+          "box_mm": {
+            "x": 145.0,
+            "y": 1300.0,
+            "w": 755.0,
+            "h": 270.0
+          }
+        }
+      ]
+    },
+    "standee_binder_rings": {
+      "label": "7根彩色活页环配件板",
+      "template_file": "ys04_standee_binder_rings_template.svg",
+      "trim_width_mm": 480.0,
+      "trim_height_mm": 1200.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 500.0,
+      "canvas_height_mm": 1220.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 2.0,
+      "expected_cutline_paths": 7,
+      "photo_slots": []
+    }
+  },
+  "showcase": {
+    "width_px": 1080,
+    "height_px": 1440,
+    "aspect_ratio": "3:4",
+    "background_hex": "#F7F3EC"
+  },
+  "delivery_security": {
+    "forbidden_extensions": [
+      ".fig",
+      ".json",
+      ".ttf",
+      ".otf",
+      ".woff",
+      ".woff2",
+      ".py",
+      ".md"
+    ],
+    "forbidden_name_fragments": [
+      "00_raw_ingest",
+      "01_ref",
+      "02_master",
+      "artwork",
+      "defaults",
+      "input_photos",
+      "manifest",
+      "master",
+      "order.json",
+      "qa_visual",
+      "raw",
+      "template"
+    ]
+  }
+}

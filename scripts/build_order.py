@@ -439,13 +439,25 @@ def resolve_dynamic_text_value(
 ) -> str:
     field = str(dt_item["field"])
     dyn_map = order_cfg.get("dynamic_fields") or {}
+    raw_val = ""
     if field in order_cfg and str(order_cfg[field]).strip() != "":
-        return str(order_cfg[field]).strip()
-    if field in dyn_map and str(dyn_map[field]).strip() != "":
-        return str(dyn_map[field]).strip()
-    if field == "name" and str(order_cfg.get("baby_nickname") or "").strip() != "":
-        return str(order_cfg["baby_nickname"]).strip()
-    return str(dt_item.get("default_value") or "").strip()
+        raw_val = str(order_cfg[field]).strip()
+    elif field in dyn_map and str(dyn_map[field]).strip() != "":
+        raw_val = str(dyn_map[field]).strip()
+    elif field in ("name", "recipient") and str(order_cfg.get("baby_nickname") or "").strip() != "":
+        raw_val = str(order_cfg["baby_nickname"]).strip()
+    else:
+        raw_val = str(dt_item.get("default_value") or "").strip()
+
+    if not raw_val:
+        return ""
+    prefix = str(dt_item.get("prefix") or "")
+    suffix = str(dt_item.get("suffix") or "")
+    if prefix and suffix:
+        if raw_val.startswith(prefix) and raw_val.endswith(suffix):
+            return raw_val
+        return f"{prefix}{raw_val}{suffix}"
+    return f"{prefix}{raw_val}{suffix}"
 
 
 def render_text_box_overlay_playwright(
@@ -458,6 +470,7 @@ def render_text_box_overlay_playwright(
     font_css: str,
     text_color: str = "#2F6DA3",
     letter_spacing_ratio: float = 0.08,
+    stroke_width_px: float = 0.0,
 ) -> tuple[Image.Image, dict[str, Any]]:
     """Render dynamic text transparently at exact target pixel dimensions with live DOM auto-fit guard."""
     safe_nick = (
@@ -466,13 +479,18 @@ def render_text_box_overlay_playwright(
         .replace(">", "&gt;")
     )
     init_spacing = max(1.0, font_size_px * letter_spacing_ratio)
+    stroke_css = (
+        f"-webkit-text-stroke:{stroke_width_px:.1f}px {text_color}; paint-order:stroke fill;"
+        if stroke_width_px > 0
+        else ""
+    )
     html = (
         "<!doctype html><html><head><meta charset='utf-8'><style>\n"
         f"{font_css}\n"
         f"html, body {{ margin:0; padding:0; width:{box_w_px}px; height:{box_h_px}px; overflow:hidden; background:transparent; }}\n"
         ".wrap { width:100%; height:100%; display:flex; align-items:center; justify-content:center; }\n"
         f".nick {{ font-family:{font_family}; font-size:{font_size_px:.1f}px; font-weight:700; "
-        f"color:{text_color}; letter-spacing:{init_spacing:.1f}px; line-height:1; white-space:nowrap; }}\n"
+        f"color:{text_color}; letter-spacing:{init_spacing:.1f}px; line-height:1; white-space:nowrap; {stroke_css} }}\n"
         "</style></head><body><div class='wrap'><div id='nick_el' class='nick'>"
         f"{safe_nick}</div></div></body></html>"
     )
@@ -768,15 +786,36 @@ def generate_qa_visuals(
                 crop_b = full_main.crop((bx0, by0, bx0 + crop_w, by0 + crop_h)).convert("RGB")
                 label_b = f"1:1 CROP B ({crop_w}x{crop_h} @ {dpi}DPI) - Bottom-Left Edge"
         else:
-            # Fixed ready-to-print backdrop SKU (e.g. YS-02)
-            ax0 = max(0, full_w - crop_w)
-            ay0 = 0
-            bx0 = 0
-            by0 = max(0, full_h - crop_h)
-            crop_a = full_main.crop((ax0, ay0, ax0 + crop_w, ay0 + crop_h)).convert("RGB")
-            crop_b = full_main.crop((bx0, by0, bx0 + crop_w, by0 + crop_h)).convert("RGB")
-            label_a = f"1:1 NATIVE PIXEL CROP A ({crop_w}x{crop_h} from {full_w}x{full_h} @ {dpi}DPI) - Top-Right Edge & Text"
-            label_b = f"1:1 NATIVE PIXEL CROP B ({crop_w}x{crop_h} from {full_w}x{full_h} @ {dpi}DPI) - Bottom-Left Text & Bleed"
+            # Check if a secondary piece carries dynamic_texts (e.g. YS-04 right_page [recipient])
+            sec_dt_key = next(
+                (k for k, cfg in defaults["pieces"].items() if k != primary_key and (cfg.get("dynamic_texts") or [])),
+                None,
+            )
+            if sec_dt_key:
+                ax0 = max(0, (full_w - crop_w) // 2)
+                ay0 = max(0, int(full_h * 0.08))
+                crop_a = full_main.crop((ax0, ay0, ax0 + crop_w, ay0 + crop_h)).convert("RGB")
+                label_a = f"1:1 NATIVE CROP A ({primary_key} {crop_w}x{crop_h} @ {dpi}DPI) - Masthead & Cartoon Type"
+                sec_cfg = defaults["pieces"][sec_dt_key]
+                sb = (sec_cfg.get("dynamic_texts") or [])[0]["box_mm"]
+                scx_px = (float(sb["x"]) + float(sb["w"]) / 2.0) / MM_PER_INCH * dpi
+                scy_px = (float(sb["y"]) + float(sb["h"]) / 2.0) / MM_PER_INCH * dpi
+                with Image.open(output_dir / f"{prefix}_{sec_dt_key}_print.png") as sec_im:
+                    sw, sh = sec_im.size
+                    bx0 = max(0, min(sw - crop_w, int(round(scx_px - crop_w * 0.50))))
+                    by0 = max(0, min(sh - crop_h, int(round(scy_px - crop_h * 0.50))))
+                    crop_b = sec_im.crop((bx0, by0, bx0 + crop_w, by0 + crop_h)).convert("RGB")
+                label_b = f"1:1 NATIVE CROP B ({sec_dt_key} {crop_w}x{crop_h} @ {dpi}DPI) - Dynamic Recipient Text"
+            else:
+                # Fixed ready-to-print backdrop SKU (e.g. YS-02)
+                ax0 = max(0, full_w - crop_w)
+                ay0 = 0
+                bx0 = 0
+                by0 = max(0, full_h - crop_h)
+                crop_a = full_main.crop((ax0, ay0, ax0 + crop_w, ay0 + crop_h)).convert("RGB")
+                crop_b = full_main.crop((bx0, by0, bx0 + crop_w, by0 + crop_h)).convert("RGB")
+                label_a = f"1:1 NATIVE PIXEL CROP A ({crop_w}x{crop_h} from {full_w}x{full_h} @ {dpi}DPI) - Top-Right Edge & Text"
+                label_b = f"1:1 NATIVE PIXEL CROP B ({crop_w}x{crop_h} from {full_w}x{full_h} @ {dpi}DPI) - Bottom-Left Text & Bleed"
 
         gap = 36
         header_h = 72
@@ -862,7 +901,7 @@ def process_order(
     order_cfg = load_json(order_json_path)
     dpi = int(dpi_override or order_cfg.get("dpi") or defaults["dpi"])
     sku_mode = get_sku_mode(defaults)
-    has_dynamic_text = sku_mode in ("photo_custom", "text_only")
+    has_dynamic_text = sku_mode in ("photo_custom", "text_only", "text_custom")
     if has_dynamic_text:
         nickname = str(order_cfg.get("baby_nickname") or defaults["typography"]["default_nickname"]).strip()
     else:
@@ -1063,7 +1102,7 @@ def process_order(
                     )
                     canvas_rgba.alpha_composite(nick_overlay, (bx_px, by_px))
 
-                # D2. Multi-field dynamic_texts entries (e.g. YS-03 age on main_toast, name on standee_jam_jar)
+                # D2. Multi-field dynamic_texts entries (e.g. YS-03 age/name, YS-04 [recipient])
                 if has_dynamic_text:
                     for dt_item in piece_cfg.get("dynamic_texts") or []:
                         val = resolve_dynamic_text_value(order_cfg, dt_item)
@@ -1077,16 +1116,29 @@ def process_order(
                         base_fs_mm = float(dt_item.get("base_font_size_mm", b["h"] * 0.65))
                         fs_mm = compute_nickname_font_size_mm(val, base_fs_mm, b, max_chars_default=4)
                         fs_px = fs_mm / MM_PER_INCH * dpi
+
+                        # Optional per-field commercial font override
+                        dt_font_file = str(dt_item.get("font_file") or "").strip()
+                        if dt_font_file and dt_font_file != font_file_name:
+                            dt_fam = str(dt_item.get("font_family") or "YSFieldCommercialFont")
+                            dt_css, dt_ok, _ = build_font_css(fonts_dir, dt_font_file, dt_fam)
+                            use_css = dt_css if dt_ok else font_css
+                            use_fam = f"'{dt_fam}', {fallback_stack}" if dt_ok else effective_font_family
+                        else:
+                            use_css = font_css
+                            use_fam = effective_font_family
+
                         txt_ov, fit_info = render_text_box_overlay_playwright(
                             page=page,
                             box_w_px=bw_px,
                             box_h_px=bh_px,
                             nickname=val,
                             font_size_px=fs_px,
-                            font_family=effective_font_family,
-                            font_css=font_css,
+                            font_family=use_fam,
+                            font_css=use_css,
                             text_color=str(dt_item.get("color", "#B8322A")),
                             letter_spacing_ratio=float(dt_item.get("letter_spacing_ratio", 0.05)),
+                            stroke_width_px=float(dt_item.get("stroke_width_px", 0.0)),
                         )
                         print(
                             f"[INFO] Dynamic text ({piece_key}.{dt_item['field']}): '{val}' | "
