@@ -15,8 +15,10 @@ Strictly enforces Way-A security isolation:
 from __future__ import annotations
 
 import argparse
+import base64
 import datetime as dt
 import html
+import io
 import json
 import re
 import sys
@@ -37,8 +39,8 @@ from common import (
     sku_slug,
 )
 
-MAX_IMAGE_EDGE_PX = 1080
-JPG_QUALITY = 85
+MAX_IMAGE_EDGE_PX = 960
+JPG_QUALITY = 80
 
 
 def resolve_watermarked_cover(project_root: Path, set_id: str, cover_override: str = "") -> Path:
@@ -74,24 +76,46 @@ def resolve_watermarked_cover(project_root: Path, set_id: str, cover_override: s
     )
 
 
-def export_web_cover_jpg(src_path: Path, dst_path: Path) -> dict[str, Any]:
-    """Compress watermarked showcase image to lightweight web JPG (max edge <= 1080px, quality=85)."""
+def resolve_scene_preview(project_root: Path, set_id: str) -> Path | None:
+    """
+    Locate optional watermarked studio scene preview strictly inside
+    sets/<SET_ID>/04_showcase_xhs/scene_mockups/<SKU_NODASH>_scene_preview.jpg.
+    Returns None if not yet generated (automatic fallback to flat showcase).
+    """
+    xhs_dir = get_set_paths(project_root, set_id)["xhs_dir"].resolve()
+    sku_nodash = set_id.replace("-", "").upper()
+    cand = xhs_dir / "scene_mockups" / f"{sku_nodash}_scene_preview.jpg"
+    if not cand.exists():
+        return None
+    return assert_path_within(cand, xhs_dir, label="scene_preview")
+
+
+def compress_image_to_base64_and_file(src_path: Path, dst_path: Path) -> tuple[str, dict[str, Any]]:
+    """
+    Compress a watermarked showcase/scene image to mobile-friendly RGB JPG
+    (max edge <= MAX_IMAGE_EDGE_PX, quality=JPG_QUALITY), save to dst_path,
+    and return (data_uri, metadata_dict) for 100% single-file offline embedding.
+    """
     dst_path.parent.mkdir(parents=True, exist_ok=True)
     with Image.open(src_path) as raw:
         img = ImageOps.exif_transpose(raw).convert("RGB")
         w, h = img.size
         if max(w, h) > MAX_IMAGE_EDGE_PX:
             img.thumbnail((MAX_IMAGE_EDGE_PX, MAX_IMAGE_EDGE_PX), Image.Resampling.LANCZOS)
+        buf = io.BytesIO()
         img.save(
-            dst_path,
+            buf,
             format="JPEG",
             quality=JPG_QUALITY,
             optimize=True,
             progressive=True,
         )
+        jpg_bytes = buf.getvalue()
         out_w, out_h = img.size
-    size_kb = round(dst_path.stat().st_size / 1024, 1)
-    return {"width": out_w, "height": out_h, "size_kb": size_kb, "source": src_path.name}
+    dst_path.write_bytes(jpg_bytes)
+    size_kb = round(len(jpg_bytes) / 1024, 1)
+    data_uri = "data:image/jpeg;base64," + base64.b64encode(jpg_bytes).decode("ascii")
+    return data_uri, {"width": out_w, "height": out_h, "size_kb": size_kb, "source": src_path.name}
 
 
 def build_product_records(
@@ -123,11 +147,21 @@ def build_product_records(
             )
 
         slug = sku_slug(set_id)
-        src_cover = resolve_watermarked_cover(project_root, set_id, str(item.get("cover_filename") or "").strip())
-        dst_cover_name = f"{slug}_cover.jpg"
-        dst_cover_path = images_dir / dst_cover_name
-        img_meta = export_web_cover_jpg(src_cover, dst_cover_path)
-        kept_image_names.add(dst_cover_name)
+        src_spec = resolve_watermarked_cover(project_root, set_id, str(item.get("cover_filename") or "").strip())
+        dst_spec_name = f"{slug}_spec.jpg"
+        spec_data_uri, spec_meta = compress_image_to_base64_and_file(src_spec, images_dir / dst_spec_name)
+        kept_image_names.add(dst_spec_name)
+
+        src_scene = resolve_scene_preview(project_root, set_id)
+        scene_data_uri = ""
+        scene_meta: dict[str, Any] | None = None
+        if src_scene is not None:
+            dst_scene_name = f"{slug}_scene.jpg"
+            scene_data_uri, scene_meta = compress_image_to_base64_and_file(src_scene, images_dir / dst_scene_name)
+            kept_image_names.add(dst_scene_name)
+
+        # Keep JSON lean: avoid duplicating Base64 strings; JS picks scene_src with spec_src fallback
+        primary_cover_meta = scene_meta if scene_meta is not None else spec_meta
 
         pieces_list: list[dict[str, Any]] = []
         total_photo_slots = 0
@@ -182,8 +216,12 @@ def build_product_records(
                 "badge": str(item.get("badge") or ("照片定制款" if has_photo_slots else "固定成品款")),
                 "price": str(item.get("price") or "私信询价"),
                 "description": str(item.get("description") or ""),
-                "cover_rel": f"./images/{dst_cover_name}",
-                "cover_meta": img_meta,
+                "scene_src": scene_data_uri,
+                "spec_src": spec_data_uri,
+                "has_scene": bool(scene_data_uri),
+                "cover_meta": primary_cover_meta,
+                "scene_meta": scene_meta,
+                "spec_meta": spec_meta,
                 "dpi": dpi,
                 "bleed_mm": bleed_mm,
                 "piece_count": len(pieces_list),
@@ -775,6 +813,45 @@ def render_offline_html(catalog_cfg: dict[str, Any], products: list[dict[str, An
     }}
   }}
 
+  .modal-media-col {{
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }}
+
+  .view-tabs {{
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+    padding: 4px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }}
+
+  .view-tabs.hidden {{ display: none; }}
+
+  .view-tab-btn {{
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--ink-muted);
+    font-family: var(--sans);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 7px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: background-color 0.16s ease, color 0.16s ease;
+  }}
+
+  .view-tab-btn:hover {{ color: var(--ink); }}
+
+  .view-tab-btn.active {{
+    background: var(--red);
+    color: #FFFFFF;
+  }}
+
   .modal-img-wrap {{
     width: 100%;
     aspect-ratio: 3 / 4;
@@ -986,8 +1063,14 @@ def render_offline_html(catalog_cfg: dict[str, Any], products: list[dict[str, An
         <button id="modalCloseBtn" type="button" class="modal-close" aria-label="关闭详情">&times;</button>
       </div>
       <div class="modal-scroll">
-        <div class="modal-img-wrap">
-          <img id="modalCover" src="" alt="">
+        <div class="modal-media-col">
+          <div id="modalViewTabs" class="view-tabs hidden" role="tablist" aria-label="视图切换">
+            <button id="tabSceneBtn" type="button" class="view-tab-btn active" role="tab" aria-selected="true">实景效果</button>
+            <button id="tabSpecBtn" type="button" class="view-tab-btn" role="tab" aria-selected="false">拆件规格</button>
+          </div>
+          <div class="modal-img-wrap">
+            <img id="modalCover" src="" alt="">
+          </div>
         </div>
         <div>
           <h3 id="modalTitle" class="modal-title"></h3>
@@ -1039,6 +1122,9 @@ def render_offline_html(catalog_cfg: dict[str, Any], products: list[dict[str, An
 
     var modalEl = document.getElementById("detailModal");
     var modalSkuEl = document.getElementById("modalSku");
+    var modalViewTabsEl = document.getElementById("modalViewTabs");
+    var tabSceneBtn = document.getElementById("tabSceneBtn");
+    var tabSpecBtn = document.getElementById("tabSpecBtn");
     var modalCoverEl = document.getElementById("modalCover");
     var modalTitleEl = document.getElementById("modalTitle");
     var modalPriceEl = document.getElementById("modalPrice");
@@ -1142,9 +1228,10 @@ def render_offline_html(catalog_cfg: dict[str, Any], products: list[dict[str, An
         card.tabIndex = 0;
         card.setAttribute("role", "button");
         card.setAttribute("aria-label", prod.set_id + " " + prod.title);
+        var cardCover = (prod.has_scene && prod.scene_src) ? prod.scene_src : prod.spec_src;
         card.innerHTML =
           '<div class="card-media">' +
-            '<img src="' + escapeHtml(prod.cover_rel) + '" alt="' + escapeHtml(prod.title) + '" loading="lazy">' +
+            '<img src="' + escapeHtml(cardCover) + '" alt="' + escapeHtml(prod.title) + '" loading="lazy">' +
             '<span class="card-sku">' + escapeHtml(prod.set_id) + '</span>' +
             '<span class="card-badge">' + escapeHtml(prod.badge) + '</span>' +
           '</div>' +
@@ -1170,11 +1257,27 @@ def render_offline_html(catalog_cfg: dict[str, Any], products: list[dict[str, An
       }});
     }}
 
+    function setModalView(mode) {{
+      if (!currentProduct) return;
+      var showScene = (mode === "scene" && currentProduct.has_scene && currentProduct.scene_src);
+      modalCoverEl.src = showScene ? currentProduct.scene_src : currentProduct.spec_src;
+      modalCoverEl.alt = currentProduct.title + (showScene ? " 实景效果" : " 拆件规格");
+      tabSceneBtn.classList.toggle("active", !!showScene);
+      tabSceneBtn.setAttribute("aria-selected", showScene ? "true" : "false");
+      tabSpecBtn.classList.toggle("active", !showScene);
+      tabSpecBtn.setAttribute("aria-selected", showScene ? "false" : "true");
+    }}
+
     function openModal(prod) {{
       currentProduct = prod;
       modalSkuEl.textContent = prod.set_id + " · " + prod.badge;
-      modalCoverEl.src = prod.cover_rel;
-      modalCoverEl.alt = prod.title;
+      if (prod.has_scene && prod.scene_src) {{
+        modalViewTabsEl.classList.remove("hidden");
+        setModalView("scene");
+      }} else {{
+        modalViewTabsEl.classList.add("hidden");
+        setModalView("spec");
+      }}
       modalTitleEl.textContent = prod.title;
       modalPriceEl.textContent = prod.price;
       modalModeEl.textContent = prod.custom_summary;
@@ -1206,6 +1309,9 @@ def render_offline_html(catalog_cfg: dict[str, Any], products: list[dict[str, An
       modalEl.classList.remove("open");
       document.body.style.overflow = "";
     }}
+
+    tabSceneBtn.addEventListener("click", function () {{ setModalView("scene"); }});
+    tabSpecBtn.addEventListener("click", function () {{ setModalView("spec"); }});
 
     closeBtn.addEventListener("click", closeModal);
     modalEl.addEventListener("click", function (e) {{
@@ -1240,22 +1346,29 @@ def render_offline_html(catalog_cfg: dict[str, Any], products: list[dict[str, An
 
 
 def verify_offline_output(menu_dir: Path, html_text: str, products: list[dict[str, Any]]) -> None:
-    """Verify 0 external URLs and all relative ./images/ files exist and stay <= 1080px."""
+    """Verify 0 external URLs and all embedded offline Base64 images decode cleanly within size limits."""
     ext_hits = re.findall(r"(?:https?:|//cdn|fonts\.googleapis|unpkg\.com|jsdelivr)", html_text, flags=re.IGNORECASE)
     if ext_hits:
         raise RuntimeError(f"OFFLINE CHECK FAILED: External link pattern detected in index.html: {ext_hits[:5]}")
 
     for prod in products:
-        rel = prod["cover_rel"]
-        if not rel.startswith("./images/"):
-            raise RuntimeError(f"Expected relative ./images/ path, got: {rel}")
-        img_path = (menu_dir / rel.removeprefix("./")).resolve()
-        if not img_path.exists():
-            raise FileNotFoundError(f"Referenced cover image missing: {img_path}")
-        with Image.open(img_path) as im:
+        spec_uri = str(prod.get("spec_src") or "")
+        if not spec_uri.startswith("data:image/jpeg;base64,"):
+            raise RuntimeError(f"Expected offline base64 JPEG data URI for {prod['set_id']}.spec_src")
+        raw_bytes = base64.b64decode(spec_uri.split(",", 1)[1])
+        with Image.open(io.BytesIO(raw_bytes)) as im:
             w, h = im.size
             if max(w, h) > MAX_IMAGE_EDGE_PX:
-                raise RuntimeError(f"Cover image exceeds {MAX_IMAGE_EDGE_PX}px: {img_path.name} ({w}x{h})")
+                raise RuntimeError(f"Embedded spec_src for {prod['set_id']} exceeds {MAX_IMAGE_EDGE_PX}px: {w}x{h}")
+        if prod.get("has_scene"):
+            s_uri = str(prod.get("scene_src") or "")
+            if not s_uri.startswith("data:image/jpeg;base64,"):
+                raise RuntimeError(f"Expected offline base64 JPEG data URI for {prod['set_id']}.scene_src")
+            raw_bytes = base64.b64decode(s_uri.split(",", 1)[1])
+            with Image.open(io.BytesIO(raw_bytes)) as im:
+                w, h = im.size
+                if max(w, h) > MAX_IMAGE_EDGE_PX:
+                    raise RuntimeError(f"Embedded scene_src for {prod['set_id']} exceeds {MAX_IMAGE_EDGE_PX}px: {w}x{h}")
 
 
 def build_menu(project_root: Path) -> None:
@@ -1282,18 +1395,26 @@ def build_menu(project_root: Path) -> None:
     verify_offline_output(menu_dir, html_text, products)
 
     html_kb = index_path.stat().st_size / 1024
-    print("=" * 80)
-    print(f"[DONE] Offline catalog built: {index_path} ({html_kb:.1f} KB, 0 external links)")
+    print("=" * 84)
+    print(f"[DONE] Single-file offline catalog built: {index_path} ({html_kb:.1f} KB, 0 external links)")
     print(f"  Visible SKUs ({len(products)}):")
     for p in products:
-        m = p["cover_meta"]
-        print(
-            f"    - {p['set_id']} | {p['title']} | {p['price']} | "
-            f"{p['cover_rel']} ({m['width']}x{m['height']}px, {m['size_kb']} KB, src=04_showcase_xhs/{m['source']})"
-        )
+        sm = p["spec_meta"]
+        sc = p["scene_meta"]
+        if sc:
+            print(
+                f"    - {p['set_id']} | {p['title']} | {p['price']} | "
+                f"scene={sc['width']}x{sc['height']}px ({sc['size_kb']} KB) + "
+                f"spec={sm['width']}x{sm['height']}px ({sm['size_kb']} KB) [Base64 embedded]"
+            )
+        else:
+            print(
+                f"    - {p['set_id']} | {p['title']} | {p['price']} | "
+                f"spec-only={sm['width']}x{sm['height']}px ({sm['size_kb']} KB) [Base64 embedded]"
+            )
     if hidden_ids:
         print(f"  Hidden SKUs ({len(hidden_ids)}): {', '.join(hidden_ids)}")
-    print("=" * 80)
+    print("=" * 84)
 
 
 def main() -> int:

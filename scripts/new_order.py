@@ -23,6 +23,7 @@ from PIL import Image, ImageOps
 
 from common import (
     IMAGE_EXTS,
+    get_dynamic_text_fields,
     get_order_paths,
     get_project_root,
     get_sku_mode,
@@ -108,8 +109,20 @@ def create_order(args: argparse.Namespace) -> int:
         shutil.rmtree(op["order_dir"])
 
     # Validate mode-specific required inputs BEFORE creating directories
+    dyn_fields = get_dynamic_text_fields(defaults)
+    dyn_field_names = {f["field"] for f in dyn_fields}
     nickname = (args.nickname or "").strip()
-    if sku_mode in ("photo_custom", "text_only") and not nickname:
+    age_val = (args.age or "").strip()
+    name_val = (args.name or "").strip() or nickname
+
+    if dyn_fields:
+        if "age" in dyn_field_names and not age_val:
+            print(f"[ERROR] SKU '{set_id}' requires --age (e.g. --age \"5\").", file=sys.stderr)
+            return 2
+        if "name" in dyn_field_names and not name_val:
+            print(f"[ERROR] SKU '{set_id}' requires --name or --nickname (e.g. --name \"Mia's\").", file=sys.stderr)
+            return 2
+    elif sku_mode in ("photo_custom", "text_only") and not nickname:
         print(
             f"[ERROR] SKU '{set_id}' (mode={sku_mode}) requires --nickname (e.g. --nickname \"小糯米\").",
             file=sys.stderr,
@@ -153,11 +166,11 @@ def create_order(args: argparse.Namespace) -> int:
         wm_cfg = load_json(wm_cfg_path)
         wm_text = str(wm_cfg.get("watermark_text") or wm_cfg.get("brand_name") or wm_text)
 
-    order_cfg = {
+    order_cfg: dict[str, Any] = {
         "order_id": order_id,
         "set_id": set_id,
         "sku_mode": sku_mode,
-        "baby_nickname": nickname,
+        "baby_nickname": nickname or name_val,
         "subtitle": (args.subtitle or "").strip(),
         "brand_watermark": wm_text,
         "watermark_text": wm_text,
@@ -165,6 +178,10 @@ def create_order(args: argparse.Namespace) -> int:
         "notes": args.notes or f"Created via new_order.py ({sku_mode})",
         "photo_adjustments": {},
     }
+    if age_val:
+        order_cfg["age"] = age_val
+    if name_val and "name" in dyn_field_names:
+        order_cfg["name"] = name_val
     save_json(op["order_json"], order_cfg)
 
     print("=" * 80, flush=True)
@@ -207,7 +224,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Create a new KT board order and optionally run full production.")
     parser.add_argument("--set", dest="set_id", default="YS-01", help="SKU/Set ID (e.g. YS-01, YS-02)")
     parser.add_argument("--order", dest="order_id", required=True, help="New unique Order ID (e.g. ORD_20261222_01)")
-    parser.add_argument("--nickname", default="", help="Baby/custom nickname (required for photo_custom / text_only)")
+    parser.add_argument("--nickname", default="", help="Baby/custom nickname (compatible with YS-01 and name field)")
+    parser.add_argument("--age", default="", help="Dynamic age field (e.g. YS-03: --age \"5\")")
+    parser.add_argument("--name", default="", help="Dynamic name field (e.g. YS-03: --name \"Mia's\")")
     parser.add_argument("--subtitle", default="", help="Optional subtitle override")
     parser.add_argument("--photos-dir", default="", help="Directory containing client photos (required for photo_custom)")
     parser.add_argument("--dpi", type=int, default=None, help="Optional DPI override")

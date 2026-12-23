@@ -167,6 +167,25 @@ def get_total_photo_slots(defaults: dict[str, Any]) -> int:
     return total
 
 
+def get_primary_piece_key(defaults: dict[str, Any]) -> str:
+    pieces = defaults.get("pieces") or {}
+    if "main_board" in pieces:
+        return "main_board"
+    for k in pieces.keys():
+        if k.startswith("main"):
+            return k
+    return next(iter(pieces.keys()))
+
+
+def get_dynamic_text_fields(defaults: dict[str, Any]) -> list[dict[str, Any]]:
+    """Collect all explicit dynamic_texts entries across all pieces (empty for legacy single-nickname SKUs)."""
+    fields: list[dict[str, Any]] = []
+    for pkey, pcfg in (defaults.get("pieces") or {}).items():
+        for dt_item in pcfg.get("dynamic_texts") or []:
+            fields.append({"piece_key": pkey, **dt_item})
+    return fields
+
+
 def get_sku_mode(defaults: dict[str, Any]) -> str:
     """
     Classify SKU production mode consistently across all scripts:

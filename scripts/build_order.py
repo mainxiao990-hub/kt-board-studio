@@ -45,7 +45,9 @@ from common import (
     PT_PER_INCH,
     SVG_NS,
     XLINK_NS,
+    get_dynamic_text_fields,
     get_order_paths,
+    get_primary_piece_key,
     get_project_root,
     get_sku_mode,
     load_json,
@@ -374,6 +376,78 @@ def rasterize_pdf_to_pil(
     return img
 
 
+def make_antialiased_circle_mask(diameter_px: int) -> Image.Image:
+    """Create a 4x supersampled anti-aliased circular L-mode mask for smooth photo edges."""
+    scale = 4
+    hi = diameter_px * scale
+    mask_hi = Image.new("L", (hi, hi), 0)
+    ImageDraw.Draw(mask_hi).ellipse([0, 0, hi - 1, hi - 1], fill=255)
+    return mask_hi.resize((diameter_px, diameter_px), Image.Resampling.LANCZOS)
+
+
+def paste_slot_photo_on_canvas(
+    canvas_rgba: Image.Image,
+    slot: dict[str, Any],
+    photo_path: Path,
+    dpi: int,
+    adjustment: dict[str, Any] | None,
+    oversize_mm: float = 0.0,
+) -> dict[str, Any]:
+    """Crop, mask (circle or rect), and paste a single client photo onto canvas_rgba."""
+    shape = str(slot.get("shape") or ("circle" if "r_mm" in slot else "rect")).lower()
+    with Image.open(photo_path) as raw_probe:
+        raw_t = ImageOps.exif_transpose(raw_probe)
+        src_w, src_h = raw_t.size
+
+    if shape == "circle":
+        r_place_mm = float(slot["r_mm"]) + oversize_mm
+        diam_px = max(64, int(math.ceil(r_place_mm * 2.0 / MM_PER_INCH * dpi)))
+        sq_photo = crop_slot_photo_image(photo_path=photo_path, target_px=diam_px, adjustment=adjustment)
+        cmask = make_antialiased_circle_mask(diam_px)
+        px_left = int(round((float(slot["cx_mm"]) - r_place_mm) / MM_PER_INCH * dpi))
+        px_top = int(round((float(slot["cy_mm"]) - r_place_mm) / MM_PER_INCH * dpi))
+        tile = sq_photo.convert("RGBA")
+        tile.putalpha(cmask)
+        canvas_rgba.alpha_composite(tile, (px_left, px_top))
+        req_px = diam_px
+    else:
+        w_px = max(64, mm_to_px(float(slot["w_mm"]), dpi))
+        h_px = max(64, mm_to_px(float(slot["h_mm"]), dpi))
+        with Image.open(photo_path) as raw:
+            im = ImageOps.exif_transpose(raw).convert("RGB")
+            fitted = ImageOps.fit(im, (w_px, h_px), method=Image.Resampling.LANCZOS).convert("RGBA")
+        px_left = mm_to_px(float(slot["x_mm"]), dpi)
+        px_top = mm_to_px(float(slot["y_mm"]), dpi)
+        canvas_rgba.alpha_composite(fitted, (px_left, px_top))
+        req_px = min(w_px, h_px)
+
+    return {
+        "slot_id": slot["id"],
+        "month": slot.get("month", slot.get("order")),
+        "shape": shape,
+        "source_file": photo_path.name,
+        "source_px": [src_w, src_h],
+        "source_short_side_px": min(src_w, src_h),
+        "required_px": req_px,
+        "embedded_px": req_px,
+    }
+
+
+def resolve_dynamic_text_value(
+    order_cfg: dict[str, Any],
+    dt_item: dict[str, Any],
+) -> str:
+    field = str(dt_item["field"])
+    dyn_map = order_cfg.get("dynamic_fields") or {}
+    if field in order_cfg and str(order_cfg[field]).strip() != "":
+        return str(order_cfg[field]).strip()
+    if field in dyn_map and str(dyn_map[field]).strip() != "":
+        return str(dyn_map[field]).strip()
+    if field == "name" and str(order_cfg.get("baby_nickname") or "").strip() != "":
+        return str(order_cfg["baby_nickname"]).strip()
+    return str(dt_item.get("default_value") or "").strip()
+
+
 def render_text_box_overlay_playwright(
     page: Any,
     box_w_px: int,
@@ -383,14 +457,15 @@ def render_text_box_overlay_playwright(
     font_family: str,
     font_css: str,
     text_color: str = "#2F6DA3",
+    letter_spacing_ratio: float = 0.08,
 ) -> tuple[Image.Image, dict[str, Any]]:
-    """Render nickname text transparently at exact target pixel dimensions with live DOM auto-fit guard."""
+    """Render dynamic text transparently at exact target pixel dimensions with live DOM auto-fit guard."""
     safe_nick = (
         nickname.replace("&", "&amp;")
         .replace("<", "&lt;")
         .replace(">", "&gt;")
     )
-    init_spacing = max(2.0, font_size_px * 0.08)
+    init_spacing = max(1.0, font_size_px * letter_spacing_ratio)
     html = (
         "<!doctype html><html><head><meta charset='utf-8'><style>\n"
         f"{font_css}\n"
@@ -566,6 +641,51 @@ def render_cutline_pdf_as_rgba_overlay(cutline_pdf: Path, target_w: int, target_
     return Image.fromarray(out, mode="RGBA")
 
 
+def draw_piece_qa_annotations(
+    comp: Image.Image,
+    piece_cfg: dict[str, Any],
+    prev_w: int,
+    prev_h: int,
+) -> None:
+    """Draw photo slot circles + index badges and dynamic text boxes onto a QA preview image."""
+    draw = ImageDraw.Draw(comp)
+    scale_x = prev_w / float(piece_cfg["canvas_width_mm"])
+    scale_y = prev_h / float(piece_cfg["canvas_height_mm"])
+
+    for s in piece_cfg.get("photo_slots", []):
+        idx_num = int(s.get("month") or s.get("order") or 1)
+        tag = f"{idx_num:02d}"
+        if "r_mm" in s:
+            cx = s["cx_mm"] * scale_x
+            cy = s["cy_mm"] * scale_y
+            rx = s["r_mm"] * scale_x
+            ry = s["r_mm"] * scale_y
+            draw.ellipse([cx - rx, cy - ry, cx + rx, cy + ry], outline=(0, 180, 255, 235), width=3)
+            draw.rounded_rectangle([cx - 18, cy - 12, cx + 18, cy + 12], radius=6, fill=(0, 120, 215, 220))
+            draw.text((cx - 8, cy - 6), tag, fill=(255, 255, 255, 255))
+        else:
+            x0, y0 = s["x_mm"] * scale_x, s["y_mm"] * scale_y
+            x1, y1 = (s["x_mm"] + s["w_mm"]) * scale_x, (s["y_mm"] + s["h_mm"]) * scale_y
+            draw.rectangle([x0, y0, x1, y1], outline=(0, 180, 255, 235), width=3)
+
+    nbox = piece_cfg.get("nickname_box_mm")
+    if nbox:
+        x0, y0 = nbox["x"] * scale_x, nbox["y"] * scale_y
+        x1, y1 = (nbox["x"] + nbox["w"]) * scale_x, (nbox["y"] + nbox["h"]) * scale_y
+        draw.rectangle([x0, y0, x1, y1], outline=(0, 175, 110, 240), width=4)
+        draw.rectangle([x0, y0 - 22, x0 + 145, y0], fill=(0, 150, 95, 230))
+        draw.text((x0 + 6, y0 - 17), "NICKNAME BOX (mm)", fill=(255, 255, 255, 255))
+
+    for dt_item in piece_cfg.get("dynamic_texts") or []:
+        b = dt_item["box_mm"]
+        x0, y0 = b["x"] * scale_x, b["y"] * scale_y
+        x1, y1 = (b["x"] + b["w"]) * scale_x, (b["y"] + b["h"]) * scale_y
+        draw.rectangle([x0, y0, x1, y1], outline=(0, 175, 110, 240), width=4)
+        lbl = f"TEXT:{dt_item['field'].upper()}"
+        draw.rectangle([x0, max(0, y0 - 22), x0 + 96, y0], fill=(0, 150, 95, 230))
+        draw.text((x0 + 6, max(2, y0 - 17)), lbl, fill=(255, 255, 255, 255))
+
+
 def generate_qa_visuals(
     defaults: dict[str, Any],
     dpi: int,
@@ -573,18 +693,14 @@ def generate_qa_visuals(
     qa_visual_dir: Path,
     prefix: str,
 ) -> list[Path]:
-    """
-    Generate the 3-minute human inspection images in 03_orders/<ORDER>/qa_visual/:
-      1) qa_overlay_main.png (main board + magenta cutline + 01..12 slot circles + nickname box)
-      2) qa_overlay_spoon_fork.png (left spoon + right fork side-by-side with smooth white-border cutlines)
-      3) qa_crop_1to1_detail.png (two 1200x1600 native 1:1 pixel crops from the full 6772x8346 main PNG)
-    """
+    """Generate the 3-minute human inspection images in 03_orders/<ORDER>/qa_visual/."""
     qa_visual_dir.mkdir(parents=True, exist_ok=True)
     generated: list[Path] = []
 
-    main_cfg = defaults["pieces"]["main_board"]
-    main_png = output_dir / f"{prefix}_main_board_print.png"
-    main_pdf = output_dir / f"{prefix}_main_board_cutline.pdf"
+    primary_key = get_primary_piece_key(defaults)
+    main_cfg = defaults["pieces"][primary_key]
+    main_png = output_dir / f"{prefix}_{primary_key}_print.png"
+    main_pdf = output_dir / f"{prefix}_{primary_key}_cutline.pdf"
 
     # 1) qa_overlay_main.png
     with Image.open(main_png) as full_main:
@@ -593,61 +709,74 @@ def generate_qa_visuals(
         prev_h = int(round(full_h * (prev_w / full_w)))
         base = full_main.convert("RGBA").resize((prev_w, prev_h), Image.Resampling.LANCZOS)
 
-        # Draw cutline overlay
         cut_ov = render_cutline_pdf_as_rgba_overlay(main_pdf, prev_w, prev_h)
         comp = Image.alpha_composite(base, cut_ov)
-
-        draw = ImageDraw.Draw(comp)
-        scale_x = prev_w / float(main_cfg["canvas_width_mm"])
-        scale_y = prev_h / float(main_cfg["canvas_height_mm"])
-
-        # Draw 01..12 slot circles & clear index tags
-        for s in main_cfg.get("photo_slots", []):
-            cx = s["cx_mm"] * scale_x
-            cy = s["cy_mm"] * scale_y
-            rx = s["r_mm"] * scale_x
-            ry = s["r_mm"] * scale_y
-            draw.ellipse([cx - rx, cy - ry, cx + rx, cy + ry], outline=(0, 180, 255, 235), width=3)
-            # Label pill at top of circle
-            tag = f"{int(s['month']):02d}"
-            draw.rounded_rectangle([cx - 18, cy - 12, cx + 18, cy + 12], radius=6, fill=(0, 120, 215, 220))
-            draw.text((cx - 8, cy - 6), tag, fill=(255, 255, 255, 255))
-
-        # Draw detected nickname box
-        nbox = main_cfg.get("nickname_box_mm")
-        if nbox:
-            x0, y0 = nbox["x"] * scale_x, nbox["y"] * scale_y
-            x1, y1 = (nbox["x"] + nbox["w"]) * scale_x, (nbox["y"] + nbox["h"]) * scale_y
-            draw.rectangle([x0, y0, x1, y1], outline=(0, 175, 110, 240), width=4)
-            draw.rectangle([x0, y0 - 22, x0 + 145, y0], fill=(0, 150, 95, 230))
-            draw.text((x0 + 6, y0 - 17), "NICKNAME BOX (mm)", fill=(255, 255, 255, 255))
+        draw_piece_qa_annotations(comp, main_cfg, prev_w, prev_h)
 
         out_main_ov = qa_visual_dir / "qa_overlay_main.png"
         comp.convert("RGB").save(out_main_ov, format="PNG", optimize=True)
         generated.append(out_main_ov)
 
-        # 3) qa_crop_1to1_detail.png (TWO TRUE 1:1 NATIVE PIXEL 1200x1600 CROPS from full main PNG!)
+        # 3) qa_crop_1to1_detail.png (TWO TRUE 1:1 NATIVE PIXEL 1200x1600 CROPS)
         crop_w, crop_h = min(1200, full_w), min(1600, full_h)
+        nbox = main_cfg.get("nickname_box_mm")
+        dyn_texts_main = main_cfg.get("dynamic_texts") or []
+
         if nbox:
-            # Dynamic-slot/nickname SKU (e.g. YS-01)
+            # Classic YS-01 cake layout
             ax0 = max(0, min(full_w - crop_w, int(full_w * 0.50 - crop_w * 0.50)))
             ay0 = max(0, min(full_h - crop_h, int(full_h * 0.29)))
             nick_cx_px = (float(nbox["x"]) + float(nbox["w"]) / 2.0) / MM_PER_INCH * dpi
             bx0 = max(0, min(full_w - crop_w, int(round(nick_cx_px - crop_w / 2.0))))
             by0 = max(0, full_h - crop_h)
+            crop_a = full_main.crop((ax0, ay0, ax0 + crop_w, ay0 + crop_h)).convert("RGB")
+            crop_b = full_main.crop((bx0, by0, bx0 + crop_w, by0 + crop_h)).convert("RGB")
             label_a = f"1:1 NATIVE PIXEL CROP A ({crop_w}x{crop_h} from {full_w}x{full_h} @ {dpi}DPI) - Title + Slot Seam"
             label_b = f"1:1 NATIVE PIXEL CROP B ({crop_w}x{crop_h} from {full_w}x{full_h} @ {dpi}DPI) - Nickname Box + Edge"
+        elif dyn_texts_main:
+            # Multi-piece dynamic text SKU (e.g. YS-03: Crop A on main_toast age+slot, Crop B on standee_jam_jar name+slot)
+            ab = dyn_texts_main[0]["box_mm"]
+            acx_px = (float(ab["x"]) + float(ab["w"]) / 2.0) / MM_PER_INCH * dpi
+            acy_px = (float(ab["y"]) + float(ab["h"]) / 2.0) / MM_PER_INCH * dpi
+            ax0 = max(0, min(full_w - crop_w, int(round(acx_px - crop_w * 0.50))))
+            ay0 = max(0, min(full_h - crop_h, int(round(acy_px - crop_h * 0.45))))
+            crop_a = full_main.crop((ax0, ay0, ax0 + crop_w, ay0 + crop_h)).convert("RGB")
+            label_a = f"1:1 CROP A ({primary_key} {crop_w}x{crop_h} @ {dpi}DPI) - Cleaned Age + Photo Seam"
+
+            # Find second piece with dynamic text (e.g. standee_jam_jar)
+            sec_key = next(
+                (k for k, cfg in defaults["pieces"].items() if k != primary_key and (cfg.get("dynamic_texts") or cfg.get("photo_slots"))),
+                None,
+            )
+            if sec_key:
+                sec_png = output_dir / f"{prefix}_{sec_key}_print.png"
+                with Image.open(sec_png) as sec_im:
+                    sw, sh = sec_im.size
+                    sc_w, sc_h = min(crop_w, sw), min(crop_h, sh)
+                    bx0 = max(0, (sw - sc_w) // 2)
+                    by0 = max(0, int(sh * 0.24))
+                    by0 = min(by0, max(0, sh - sc_h))
+                    crop_b = sec_im.crop((bx0, by0, bx0 + sc_w, by0 + sc_h)).convert("RGB")
+                    if crop_b.size != (crop_w, crop_h):
+                        pad_b = Image.new("RGB", (crop_w, crop_h), (255, 255, 255))
+                        pad_b.paste(crop_b, ((crop_w - sc_w) // 2, (crop_h - sc_h) // 2))
+                        crop_b = pad_b
+                label_b = f"1:1 CROP B ({sec_key} {sc_w}x{sc_h} @ {dpi}DPI) - Cleaned Name + Photo Seam"
+            else:
+                bx0 = 0
+                by0 = max(0, full_h - crop_h)
+                crop_b = full_main.crop((bx0, by0, bx0 + crop_w, by0 + crop_h)).convert("RGB")
+                label_b = f"1:1 CROP B ({crop_w}x{crop_h} @ {dpi}DPI) - Bottom-Left Edge"
         else:
-            # Fixed ready-to-print backdrop SKU (e.g. YS-02): top-right detail & bottom-left typography/bleed edge
+            # Fixed ready-to-print backdrop SKU (e.g. YS-02)
             ax0 = max(0, full_w - crop_w)
             ay0 = 0
             bx0 = 0
             by0 = max(0, full_h - crop_h)
+            crop_a = full_main.crop((ax0, ay0, ax0 + crop_w, ay0 + crop_h)).convert("RGB")
+            crop_b = full_main.crop((bx0, by0, bx0 + crop_w, by0 + crop_h)).convert("RGB")
             label_a = f"1:1 NATIVE PIXEL CROP A ({crop_w}x{crop_h} from {full_w}x{full_h} @ {dpi}DPI) - Top-Right Edge & Text"
             label_b = f"1:1 NATIVE PIXEL CROP B ({crop_w}x{crop_h} from {full_w}x{full_h} @ {dpi}DPI) - Bottom-Left Text & Bleed"
-
-        crop_a = full_main.crop((ax0, ay0, ax0 + crop_w, ay0 + crop_h)).convert("RGB")
-        crop_b = full_main.crop((bx0, by0, bx0 + crop_w, by0 + crop_h)).convert("RGB")
 
         gap = 36
         header_h = 72
@@ -662,7 +791,7 @@ def generate_qa_visuals(
         generated.append(out_crop)
 
     # 2) Standees / side-pieces cutline overlay sheet
-    side_keys = [k for k in defaults["pieces"].keys() if k != "main_board"]
+    side_keys = [k for k in defaults["pieces"].keys() if k != primary_key]
     if side_keys:
         is_spoon_fork = side_keys == ["left_spoon", "right_fork"]
         panels: list[tuple[str, Image.Image]] = []
@@ -680,8 +809,9 @@ def generate_qa_visuals(
                 ph = int(round(im.size[1] * (panel_w / im.size[0])))
                 bg = im.convert("RGBA").resize((panel_w, ph), Image.Resampling.LANCZOS)
                 ov = render_cutline_pdf_as_rgba_overlay(p_pdf, panel_w, ph)
-                merged = Image.alpha_composite(bg, ov).convert("RGB")
-                panels.append((title, merged))
+                merged = Image.alpha_composite(bg, ov)
+                draw_piece_qa_annotations(merged, pcfg, panel_w, ph)
+                panels.append((title, merged.convert("RGB")))
 
         pad = 36
         hdr = 56
@@ -782,6 +912,21 @@ def process_order(
     photo_audit: list[dict[str, Any]] = []
     outputs_manifest: dict[str, Any] = {}
     nickname_fit_audit: dict[str, Any] | None = None
+    dynamic_text_audits: list[dict[str, Any]] = []
+
+    # Collect global photo slot mapping across ALL pieces (supports multi-piece photo SKUs like YS-03!)
+    all_slots: list[dict[str, Any]] = []
+    for pcfg in defaults["pieces"].values():
+        all_slots.extend(pcfg.get("photo_slots") or [])
+    all_slots.sort(key=lambda s: (int(s.get("order") or s.get("month") or 999), str(s["id"])))
+    global_slot_photo_map: dict[str, Path] = {}
+    if all_slots:
+        for slot, p_path in collect_order_photos(
+            photos_dir=photos_dir,
+            slots=all_slots,
+            photo_mapping=order_cfg.get("photo_mapping"),
+        ):
+            global_slot_photo_map[slot["id"]] = p_path
 
     with sync_playwright() as p:
         browser = p.chromium.launch()
@@ -841,56 +986,47 @@ def process_order(
                 print(
                     f"[RENDER:native_lossless] {piece_key} -> {target_w_px}x{target_h_px} px @ {dpi} DPI"
                 )
-                canvas_rgb = Image.new("RGB", (target_w_px, target_h_px), (255, 255, 255))
+                canvas_rgba = Image.new("RGBA", (target_w_px, target_h_px), (255, 255, 255, 255))
 
-                # Place 12 client photos BEHIND the punched artwork layer
                 slots = piece_cfg.get("photo_slots") or []
-                if slots:
-                    photo_pairs = collect_order_photos(
-                        photos_dir=photos_dir,
-                        slots=slots,
-                        photo_mapping=order_cfg.get("photo_mapping"),
-                    )
-                    adjustments = order_cfg.get("photo_adjustments") or {}
-                    for slot, photo_path in photo_pairs:
-                        # Slightly oversize (+1.4mm) so photo sits completely under the punched cream seam ring
-                        r_place_mm = float(slot["r_mm"]) + 1.4
-                        diam_px = max(64, int(math.ceil(r_place_mm * 2.0 / MM_PER_INCH * dpi)))
-                        with Image.open(photo_path) as raw_probe:
-                            raw_t = ImageOps.exif_transpose(raw_probe)
-                            src_w, src_h = raw_t.size
-                        sq_photo = crop_slot_photo_image(
-                            photo_path=photo_path,
-                            target_px=diam_px,
-                            adjustment=adjustments.get(slot["id"]),
-                        )
-                        # Circular anti-aliased alpha mask
-                        cmask = Image.new("L", (diam_px, diam_px), 0)
-                        ImageDraw.Draw(cmask).ellipse([0, 0, diam_px - 1, diam_px - 1], fill=255)
-                        px_left = int(round((float(slot["cx_mm"]) - r_place_mm) / MM_PER_INCH * dpi))
-                        px_top = int(round((float(slot["cy_mm"]) - r_place_mm) / MM_PER_INCH * dpi))
-                        canvas_rgb.paste(sq_photo, (px_left, px_top), mask=cmask)
-                        photo_audit.append(
-                            {
-                                "slot_id": slot["id"],
-                                "month": slot["month"],
-                                "source_file": photo_path.name,
-                                "source_px": [src_w, src_h],
-                                "source_short_side_px": min(src_w, src_h),
-                                "required_px": diam_px,
-                                "embedded_px": diam_px,
-                            }
-                        )
+                adjustments = order_cfg.get("photo_adjustments") or {}
+                under_slots = [s for s in slots if not bool(s.get("overlay_on_top", False))]
+                over_slots = [s for s in slots if bool(s.get("overlay_on_top", False))]
 
-                # Composite full-resolution real master artwork ON TOP of the 12 photos
+                # A. Place punched-hole photos BEHIND the master artwork layer (e.g. YS-01)
+                for slot in under_slots:
+                    photo_path = global_slot_photo_map[slot["id"]]
+                    audit = paste_slot_photo_on_canvas(
+                        canvas_rgba=canvas_rgba,
+                        slot=slot,
+                        photo_path=photo_path,
+                        dpi=dpi,
+                        adjustment=adjustments.get(slot["id"]),
+                        oversize_mm=1.4,
+                    )
+                    photo_audit.append(audit)
+
+                # B. Composite full-resolution real master artwork
                 with Image.open(native_art_path) as art_im:
                     art_rgba = art_im.convert("RGBA")
                     if art_rgba.size != (target_w_px, target_h_px):
                         art_rgba = art_rgba.resize((target_w_px, target_h_px), Image.Resampling.LANCZOS)
-                    canvas_rgba = canvas_rgb.convert("RGBA")
                     canvas_rgba.alpha_composite(art_rgba, (0, 0))
 
-                # Render crisp nickname text transparently into detected bottom nickname pill box (only when dynamic text enabled)
+                # C. Place frame-inlay circular/rect photos ON TOP of artwork (e.g. YS-03 scalloped frames)
+                for slot in over_slots:
+                    photo_path = global_slot_photo_map[slot["id"]]
+                    audit = paste_slot_photo_on_canvas(
+                        canvas_rgba=canvas_rgba,
+                        slot=slot,
+                        photo_path=photo_path,
+                        dpi=dpi,
+                        adjustment=adjustments.get(slot["id"]),
+                        oversize_mm=0.0,
+                    )
+                    photo_audit.append(audit)
+
+                # D1. Legacy single nickname_text box (e.g. YS-01)
                 nick_id = piece_cfg.get("nickname_element_id")
                 if has_dynamic_text and nick_id and nickname:
                     nbox = piece_cfg.get("nickname_box_mm")
@@ -926,6 +1062,39 @@ def process_order(
                         f"in {bw_px}x{bh_px}px | overflow={nickname_fit_audit['overflow']}"
                     )
                     canvas_rgba.alpha_composite(nick_overlay, (bx_px, by_px))
+
+                # D2. Multi-field dynamic_texts entries (e.g. YS-03 age on main_toast, name on standee_jam_jar)
+                if has_dynamic_text:
+                    for dt_item in piece_cfg.get("dynamic_texts") or []:
+                        val = resolve_dynamic_text_value(order_cfg, dt_item)
+                        if not val:
+                            continue
+                        b = dt_item["box_mm"]
+                        bx_px = mm_to_px(float(b["x"]), dpi)
+                        by_px = mm_to_px(float(b["y"]), dpi)
+                        bw_px = max(80, mm_to_px(float(b["w"]), dpi))
+                        bh_px = max(50, mm_to_px(float(b["h"]), dpi))
+                        base_fs_mm = float(dt_item.get("base_font_size_mm", b["h"] * 0.65))
+                        fs_mm = compute_nickname_font_size_mm(val, base_fs_mm, b, max_chars_default=4)
+                        fs_px = fs_mm / MM_PER_INCH * dpi
+                        txt_ov, fit_info = render_text_box_overlay_playwright(
+                            page=page,
+                            box_w_px=bw_px,
+                            box_h_px=bh_px,
+                            nickname=val,
+                            font_size_px=fs_px,
+                            font_family=effective_font_family,
+                            font_css=font_css,
+                            text_color=str(dt_item.get("color", "#B8322A")),
+                            letter_spacing_ratio=float(dt_item.get("letter_spacing_ratio", 0.05)),
+                        )
+                        print(
+                            f"[INFO] Dynamic text ({piece_key}.{dt_item['field']}): '{val}' | "
+                            f"font={fit_info['font_size_px']}px | rendered={fit_info['rendered_w_px']}x{fit_info['rendered_h_px']}px "
+                            f"in {bw_px}x{bh_px}px | overflow={fit_info['overflow']}"
+                        )
+                        dynamic_text_audits.append({"piece": piece_key, "field": dt_item["field"], "value": val, **fit_info})
+                        canvas_rgba.alpha_composite(txt_ov, (bx_px, by_px))
 
                 final_rgb = canvas_rgba.convert("RGB")
                 render_mode_used = "native_lossless_plus_playwright_text"
@@ -1029,6 +1198,7 @@ def process_order(
         "color_mode_note": color_note,
         "baby_nickname": nickname,
         "nickname_fit": nickname_fit_audit,
+        "dynamic_text_fits": dynamic_text_audits,
         "subtitle": subtitle,
         "commercial_font_verified": commercial_font_ok,
         "commercial_font_detail": font_msg,

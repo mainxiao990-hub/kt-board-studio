@@ -385,9 +385,17 @@ def detect_bottom_nickname_box(rgba: np.ndarray) -> dict[str, float]:
     }
 
 
-def points_to_smooth_closed_bezier_d(points_mm: np.ndarray, tension: float = 0.18) -> str:
-    """Convert an ordered loop of (x_mm, y_mm) vertices into a smooth closed SVG cubic Bezier path."""
-    pts = np.asarray(points_mm, dtype=np.float64)
+def points_to_smooth_closed_bezier_d(points_mm: np.ndarray, tension: float = 0.16) -> str:
+    """Convert an ordered loop of (x_mm, y_mm) vertices into a smooth closed SVG cubic Bezier path without corner loops."""
+    raw = np.asarray(points_mm, dtype=np.float64)
+    # Remove near-duplicate vertices (< 2.5mm apart) to prevent Bezier handle loops at sharp corners
+    filtered: list[np.ndarray] = [raw[0]]
+    for pt in raw[1:]:
+        if float(np.linalg.norm(pt - filtered[-1])) >= 2.5:
+            filtered.append(pt)
+    if len(filtered) > 3 and float(np.linalg.norm(filtered[-1] - filtered[0])) < 2.5:
+        filtered.pop()
+    pts = np.asarray(filtered, dtype=np.float64)
     n = len(pts)
     if n < 3:
         raise ValueError("Contour has fewer than 3 vertices.")
@@ -399,8 +407,30 @@ def points_to_smooth_closed_bezier_d(points_mm: np.ndarray, tension: float = 0.1
         p2 = pts[(i + 1) % n]
         p3 = pts[(i + 2) % n]
 
-        c1 = p1 + (p2 - p0) * tension
-        c2 = p2 - (p3 - p1) * tension
+        seg_len = float(np.linalg.norm(p2 - p1))
+        # Dampen tension at sharp corners (< 115 deg) so standee base corners stay crisp with ZERO loops
+        v_in1 = p1 - p0
+        v_out1 = p2 - p1
+        n1 = float(np.linalg.norm(v_in1) * np.linalg.norm(v_out1))
+        cos1 = float(np.dot(v_in1, v_out1) / n1) if n1 > 1e-6 else 1.0
+        t1 = 0.0 if cos1 < 0.35 else tension
+
+        v_in2 = p2 - p1
+        v_out2 = p3 - p2
+        n2 = float(np.linalg.norm(v_in2) * np.linalg.norm(v_out2))
+        cos2 = float(np.dot(v_in2, v_out2) / n2) if n2 > 1e-6 else 1.0
+        t2 = 0.0 if cos2 < 0.35 else tension
+
+        h1 = (p2 - p0) * t1
+        h2 = (p3 - p1) * t2
+        max_h = seg_len * 0.33
+        if float(np.linalg.norm(h1)) > max_h and float(np.linalg.norm(h1)) > 1e-6:
+            h1 = h1 * (max_h / float(np.linalg.norm(h1)))
+        if float(np.linalg.norm(h2)) > max_h and float(np.linalg.norm(h2)) > 1e-6:
+            h2 = h2 * (max_h / float(np.linalg.norm(h2)))
+
+        c1 = p1 + h1
+        c2 = p2 - h2
         parts.append(
             f"C {c1[0]:.2f} {c1[1]:.2f} {c2[0]:.2f} {c2[1]:.2f} {p2[0]:.2f} {p2[1]:.2f}"
         )
@@ -1031,6 +1061,604 @@ def ingest_fixed_sheet_sku(
     print(f"[DONE] Real master artworks & layered templates written to {master_dir}")
 
 
+def split_4piece_toast_sheet(
+    sheet_path: Path,
+    white_tol: int = 12,
+) -> list[dict[str, Any]]:
+    """
+    Split a pure-white 4-piece sheet (e.g. ys03_sheet_raw.jpg) into 4 strictly disconnected
+    RGBA components ordered left-to-right:
+      0: standee_spoon, 1: main_toast, 2: standee_jam_jar, 3: standee_fork
+    Erases ONLY the outermost thin grey mockup hairline while keeping artwork & white border clean.
+    """
+    with Image.open(sheet_path) as im:
+        rgb = np.asarray(im.convert("RGB")).copy()
+    h, w = rgb.shape[:2]
+
+    white = (
+        (rgb[..., 0] >= 255 - white_tol)
+        & (rgb[..., 1] >= 255 - white_tol)
+        & (rgb[..., 2] >= 255 - white_tol)
+    ).astype(np.uint8)
+    work = white.copy()
+    ff_mask = np.zeros((h + 2, w + 2), dtype=np.uint8)
+    for sx, sy in [(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)]:
+        if work[sy, sx] == 1:
+            cv2.floodFill(work, ff_mask, (sx, sy), 2)
+    fg = (work != 2).astype(np.uint8)
+
+    n_lbl, labels, stats, _ = cv2.connectedComponentsWithStats(fg, connectivity=8)
+    min_area = max(10000, int(h * w * 0.01))
+    comps: list[dict[str, Any]] = []
+    for i in range(1, n_lbl):
+        area = int(stats[i, cv2.CC_STAT_AREA])
+        if area < min_area:
+            continue
+        x0 = int(stats[i, cv2.CC_STAT_LEFT])
+        y0 = int(stats[i, cv2.CC_STAT_TOP])
+        bw = int(stats[i, cv2.CC_STAT_WIDTH])
+        bh = int(stats[i, cv2.CC_STAT_HEIGHT])
+        comps.append({"label_id": i, "x0": x0, "y0": y0, "bw": bw, "bh": bh, "area": area})
+
+    if len(comps) != 4:
+        raise RuntimeError(
+            f"Expected exactly 4 disconnected pieces on {sheet_path.name} (tol={white_tol}), found {len(comps)}."
+        )
+
+    comps.sort(key=lambda c: c["x0"])
+
+    results: list[dict[str, Any]] = []
+    for comp in comps:
+        lid = comp["label_id"]
+        x0, y0, bw, bh = comp["x0"], comp["y0"], comp["bw"], comp["bh"]
+        pad = 8
+        rx0, ry0 = max(0, x0 - pad), max(0, y0 - pad)
+        rx1, ry1 = min(w, x0 + bw + pad), min(h, y0 + bh + pad)
+
+        sub_rgb = rgb[ry0:ry1, rx0:rx1].copy()
+        sub_mask = (labels[ry0:ry1, rx0:rx1] == lid).astype(np.uint8)
+        contours, _ = cv2.findContours(sub_mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+        filled_mask = np.zeros_like(sub_mask)
+        cv2.drawContours(filled_mask, contours, -1, 1, thickness=cv2.FILLED)
+
+        # Erase ONLY the outermost neutral-grey mockup hairline (6px perimeter band)
+        # plus any neutral-grey mockup guide hairlines inside narrow upper fork-tine gaps
+        eroded = cv2.erode(filled_mask, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (13, 13)))
+        border_band = (filled_mask == 1) & (eroded == 0)
+        r_ch = sub_rgb[..., 0].astype(np.int16)
+        g_ch = sub_rgb[..., 1].astype(np.int16)
+        b_ch = sub_rgb[..., 2].astype(np.int16)
+        max_diff = np.maximum(np.abs(r_ch - g_ch), np.maximum(np.abs(g_ch - b_ch), np.abs(r_ch - b_ch)))
+        grey_guide = border_band & (max_diff <= 18) & (np.minimum(r_ch, np.minimum(g_ch, b_ch)) < 245)
+        sub_rgb[grey_guide] = 255
+
+        # On narrow tall spoon/fork standees (aspect < 0.35), also clear neutral-grey mockup guide strokes
+        # inside white pockets between fork tines & under ribbon tails (wood is warm brown R-B>30, ribbon is red/blue)
+        if bw / max(1, bh) < 0.35:
+            neutral_inner = (filled_mask == 1) & (max_diff <= 14) & (np.minimum(r_ch, np.minimum(g_ch, b_ch)) < 235)
+            # Keep handle bottom hole border untouched (only clear upper 70% where tines/ribbons live)
+            sh_sub = sub_rgb.shape[0]
+            neutral_inner[int(sh_sub * 0.72) :, :] = False
+            sub_rgb[neutral_inner] = 255
+
+        sub_rgb[filled_mask == 0] = 255
+
+        sub_rgba = np.dstack([sub_rgb, (filled_mask * 255).astype(np.uint8)])
+        ys, xs = np.where(filled_mask > 0)
+        tx0, tx1 = int(xs.min()), int(xs.max()) + 1
+        ty0, ty1 = int(ys.min()), int(ys.max()) + 1
+        results.append(
+            {
+                "rgba": sub_rgba[ty0:ty1, tx0:tx1].copy(),
+                "tight_w": tx1 - tx0,
+                "tight_h": ty1 - ty0,
+                "sheet_bbox": [x0, y0, bw, bh],
+            }
+        )
+    return results
+
+
+def clean_toast_age_placeholder_and_detect_slots(toast_rgba: np.ndarray) -> tuple[np.ndarray, list[dict[str, float]], dict[str, float]]:
+    """
+    On main_toast:
+      1) Detect 5 scalloped circular cream photo frames + 1 top-center 'PLACE AGE HERE' dashed circle
+      2) Smoothly clean the dashed circle & 'PLACE AGE HERE' text back into natural warm toasted bread color
+      3) Return (cleaned_rgba, 5 photo_slots in local px, age_box in local px)
+    """
+    out = toast_rgba.copy()
+    rgb = out[..., :3]
+    th, tw = rgb.shape[:2]
+
+    cream = ((rgb[..., 0] >= 235) & (rgb[..., 1] >= 228) & (rgb[..., 2] >= 198)).astype(np.uint8)
+    cream_open = cv2.morphologyEx(cream, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9)))
+    nc, _, cstats, ccent = cv2.connectedComponentsWithStats(cream_open, connectivity=8)
+
+    cands: list[dict[str, float]] = []
+    for i in range(1, nc):
+        area = int(cstats[i, cv2.CC_STAT_AREA])
+        bw = int(cstats[i, cv2.CC_STAT_WIDTH])
+        bh = int(cstats[i, cv2.CC_STAT_HEIGHT])
+        cx, cy = float(ccent[i][0]), float(ccent[i][1])
+        if area > 8000 and bw < 320 and bh < 320:
+            cands.append({"cx": cx, "cy": cy, "r": float(math.sqrt(area / math.pi)), "area": float(area)})
+
+    if len(cands) != 6:
+        raise RuntimeError(f"Expected 6 circular regions on main_toast (5 photo slots + 1 age circle), found {len(cands)}.")
+
+    # Top-center largest area circle is the 'PLACE AGE HERE' placeholder
+    age_cand = max(cands, key=lambda c: c["area"])
+    photo_cands = [c for c in cands if c is not age_cand]
+    # Deterministic reading order: top-left, top-right, center, bottom-left, bottom-right
+    photo_cands.sort(key=lambda c: (round(c["cy"] / 120.0), c["cx"]))
+
+    # Clean 'PLACE AGE HERE' dashed circle & text smoothly using surrounding toasted bread texture
+    yy, xx = np.mgrid[:th, :tw].astype(np.float32)
+    acx, acy = 485.0, 333.0  # refined from dashed ring center; keep close to detected centroid
+    if abs(age_cand["cx"] - acx) > 35 or abs(age_cand["cy"] - acy) > 35:
+        acx, acy = age_cand["cx"], age_cand["cy"]
+    dist = np.sqrt((xx - acx) ** 2 + (yy - acy) ** 2)
+
+    # Sample natural warm toasted-bread color from ring just outside the dashed circle
+    sample_ring = (dist >= 122.0) & (dist <= 138.0) & (rgb[..., 0] > 215) & (rgb[..., 1] > 180)
+    if np.any(sample_ring):
+        bread_rgb = np.median(rgb[sample_ring], axis=0).astype(np.float32)
+    else:
+        bread_rgb = np.array([252.0, 235.0, 197.0], dtype=np.float32)
+
+    # First inpaint the dashed stroke & text letters, then softly blend with warm toasted bread fill
+    # so there is zero faint ring ghosting while preserving soft natural bread tone!
+    inpaint_mask = ((dist <= 122.0) & (rgb.mean(axis=2) < 236.0)).astype(np.uint8) * 255
+    inpaint_mask = cv2.dilate(inpaint_mask, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)))
+    inpainted = cv2.inpaint(rgb, inpaint_mask, inpaintRadius=7, flags=cv2.INPAINT_TELEA)
+
+    # Softly harmonize the pale inner circle disk to surrounding warm bread color with feathered boundary
+    alpha_blend = np.clip((118.0 - dist) / 18.0, 0.0, 1.0)[..., None]
+    # Add tiny organic warm bread grain so the cleaned area blends seamlessly with watercolor toast
+    rng = np.random.default_rng(303)
+    subtle_grain = rng.normal(0.0, 2.2, size=(th, tw, 3)).astype(np.float32)
+    target_fill = np.clip(bread_rgb[None, None, :] + subtle_grain, 0, 255)
+    # Blend 82% warm bread + 18% smoothly blurred inpainted base inside the circle
+    smooth_base = cv2.GaussianBlur(inpainted.astype(np.float32), (0, 0), sigmaX=9.0, sigmaY=9.0)
+    blended_inner = target_fill * 0.78 + smooth_base * 0.22
+    final_rgb = np.clip(inpainted.astype(np.float32) * (1.0 - alpha_blend) + blended_inner * alpha_blend, 0, 255).astype(np.uint8)
+    out[..., :3] = final_rgb
+
+    age_r = 104.0
+    age_box = {
+        "x": acx - age_r,
+        "y": acy - age_r,
+        "w": age_r * 2.0,
+        "h": age_r * 2.0,
+    }
+    # Slightly expand photo slot radius by +2.5px so photo fills cleanly up to the inner golden scalloped rim
+    for pc in photo_cands:
+        pc["r"] = pc["r"] + 2.5
+    return out, photo_cands, age_box
+
+
+def clean_jam_jar_eves_and_detect_slot(jar_rgba: np.ndarray) -> tuple[np.ndarray, dict[str, float], dict[str, float]]:
+    """
+    On standee_jam_jar:
+      1) Smoothly erase the red 'Eve's' placeholder text (y=236..316, x=145..418) back to cream label
+         without touching strawberry jam above (y<=219) or 'ALL NATURAL' below (y>=319)
+      2) Detect the 1 scalloped circular photo frame inside the label
+      3) Return (cleaned_rgba, photo_slot in local px, name_box in local px)
+    """
+    out = jar_rgba.copy()
+    rgb = out[..., :3]
+    jh, jw = rgb.shape[:2]
+
+    # Locate 'Eve's' red letters strictly inside the label band (y: 26%..38% of jar height)
+    y_min, y_max = int(round(jh * 0.27)), int(round(jh * 0.372))
+    x_min, x_max = int(round(jw * 0.25)), int(round(jw * 0.78))
+    roi = rgb[y_min:y_max, x_min:x_max]
+
+    # Sample clean cream label background in the ROI
+    bright_cream = roi[(roi[..., 0] > 235) & (roi[..., 1] > 228) & (roi[..., 2] > 210)]
+    label_rgb = np.median(bright_cream, axis=0).astype(np.float32) if len(bright_cream) > 50 else np.array([250.0, 242.0, 224.0], dtype=np.float32)
+
+    # Mask all non-cream pixels of "Eve's" (red letters + anti-aliased fringe)
+    text_mask_roi = (
+        ((roi[..., 0].astype(int) - roi[..., 2].astype(int) > 35) & (roi[..., 1] < 210))
+        | (roi.mean(axis=2) < 215)
+    ).astype(np.uint8) * 255
+    text_mask_roi = cv2.dilate(text_mask_roi, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9)))
+
+    ry, rx = np.where(text_mask_roi > 0)
+    if len(rx) == 0:
+        raise RuntimeError("Could not locate 'Eve's' placeholder text on standee_jam_jar.")
+
+    full_mask = np.zeros((jh, jw), dtype=np.uint8)
+    full_mask[y_min:y_max, x_min:x_max] = text_mask_roi
+    inpainted = cv2.inpaint(rgb, full_mask, inpaintRadius=6, flags=cv2.INPAINT_TELEA)
+
+    # Softly harmonize inpainted glyphs with exact cream label RGB so zero pink halo remains
+    soft = cv2.GaussianBlur((full_mask > 0).astype(np.float32), (0, 0), sigmaX=2.5, sigmaY=2.5)[..., None]
+    cleaned_rgb = np.clip(inpainted.astype(np.float32) * (1.0 - soft * 0.85) + label_rgb[None, None, :] * (soft * 0.85), 0, 255).astype(np.uint8)
+    out[..., :3] = cleaned_rgb
+
+    # Compute exact dynamic name box centered where "Eve's" sat (generous width for Chinese/English names)
+    ex0 = float(rx.min() + x_min)
+    ex1 = float(rx.max() + x_min)
+    ey0 = float(ry.min() + y_min)
+    ey1 = float(ry.max() + y_min)
+    name_cx = (ex0 + ex1) / 2.0
+    name_cy = (ey0 + ey1) / 2.0
+    name_w = max(270.0, (ex1 - ex0) * 1.06)
+    name_h = max(72.0, (ey1 - ey0) * 1.04)
+    name_box = {
+        "x": name_cx - name_w / 2.0,
+        "y": name_cy - name_h / 2.0,
+        "w": name_w,
+        "h": name_h,
+    }
+
+    # Detect the 1 golden scalloped circular photo frame in middle of label (y: 42%..68%)
+    fy1, fy2 = int(round(jh * 0.42)), int(round(jh * 0.68))
+    fx1, fx2 = int(round(jw * 0.30)), int(round(jw * 0.72))
+    sub_f = rgb[fy1:fy2, fx1:fx2]
+    gold = (
+        (sub_f[..., 0] > 185)
+        & (sub_f[..., 0] < 245)
+        & (sub_f[..., 1] > 155)
+        & (sub_f[..., 2] < 175)
+        & (sub_f[..., 0].astype(int) - sub_f[..., 2].astype(int) > 40)
+    ).astype(np.uint8)
+    gy, gx = np.where(gold > 0)
+    if len(gx) == 0:
+        raise RuntimeError("Could not detect scalloped circular photo frame on standee_jam_jar.")
+
+    fcx = float((gx.min() + gx.max()) / 2.0 + fx1)
+    fcy = float((gy.min() + gy.max()) / 2.0 + fy1)
+    # Inner dashed cream circle radius is ~77% of the outer scalloped ring half-width
+    outer_r = float(min(gx.max() - gx.min(), gy.max() - gy.min()) / 2.0)
+    inner_r = outer_r * 0.785
+    jar_slot = {"cx": fcx, "cy": fcy, "r": inner_r}
+    return out, jar_slot, name_box
+
+
+def build_photo_custom_piece_svg(
+    piece_title: str,
+    canvas_w_mm: float,
+    canvas_h_mm: float,
+    artwork_filename: str,
+    slots_mm: list[dict[str, Any]],
+    dynamic_texts: list[dict[str, Any]],
+    cutline_d: str,
+) -> bytes:
+    """Build layered Figma-compatible SVG for a photo_custom piece with circle slots + dynamic texts."""
+    nsmap = {None: SVG_NS, "xlink": XLINK_NS}
+    svg = etree.Element(
+        f"{{{SVG_NS}}}svg",
+        nsmap=nsmap,
+        width=f"{canvas_w_mm:g}mm",
+        height=f"{canvas_h_mm:g}mm",
+        viewBox=f"0 0 {canvas_w_mm:g} {canvas_h_mm:g}",
+    )
+    title = etree.SubElement(svg, f"{{{SVG_NS}}}title")
+    title.text = f"{piece_title} ({canvas_w_mm:g}x{canvas_h_mm:g}mm, 1 unit = 1 mm)"
+
+    if slots_mm:
+        defs = etree.SubElement(svg, f"{{{SVG_NS}}}defs")
+        for s in slots_mm:
+            cp = etree.SubElement(defs, f"{{{SVG_NS}}}clipPath", id=s["clip_id"])
+            etree.SubElement(
+                cp,
+                f"{{{SVG_NS}}}circle",
+                cx=f"{s['cx_mm']:.2f}",
+                cy=f"{s['cy_mm']:.2f}",
+                r=f"{s['r_mm']:.2f}",
+            )
+
+    g_bg = etree.SubElement(svg, f"{{{SVG_NS}}}g", id="bg_bleed_layer")
+    etree.SubElement(
+        g_bg, f"{{{SVG_NS}}}rect", x="0", y="0", width=f"{canvas_w_mm:g}", height=f"{canvas_h_mm:g}", fill="#FFFFFF"
+    )
+
+    g_art = etree.SubElement(svg, f"{{{SVG_NS}}}g", id="artwork_layer")
+    art_el = etree.SubElement(
+        g_art,
+        f"{{{SVG_NS}}}image",
+        id="master_artwork_image",
+        x="0",
+        y="0",
+        width=f"{canvas_w_mm:g}",
+        height=f"{canvas_h_mm:g}",
+        preserveAspectRatio="none",
+    )
+    art_el.set("href", artwork_filename)
+    art_el.set(f"{{{XLINK_NS}}}href", artwork_filename)
+
+    if slots_mm:
+        g_slots = etree.SubElement(svg, f"{{{SVG_NS}}}g", id="photo_slots_layer")
+        for s in slots_mm:
+            r = s["r_mm"]
+            img_el = etree.SubElement(
+                g_slots,
+                f"{{{SVG_NS}}}image",
+                id=s["image_id"],
+                x=f"{s['cx_mm'] - r:.2f}",
+                y=f"{s['cy_mm'] - r:.2f}",
+                width=f"{r * 2.0:.2f}",
+                height=f"{r * 2.0:.2f}",
+                preserveAspectRatio="xMidYMid slice",
+            )
+            img_el.set("clip-path", f"url(#{s['clip_id']})")
+            img_el.set("href", "")
+
+    if dynamic_texts:
+        g_txt = etree.SubElement(svg, f"{{{SVG_NS}}}g", id="text_layer")
+        for dt_item in dynamic_texts:
+            b = dt_item["box_mm"]
+            t_el = etree.SubElement(
+                g_txt,
+                f"{{{SVG_NS}}}text",
+                id=dt_item["element_id"],
+                x=f"{b['x'] + b['w'] / 2.0:.2f}",
+                y=f"{b['y'] + b['h'] / 2.0:.2f}",
+                fill=dt_item.get("color", "#B8322A"),
+            )
+            t_el.set("text-anchor", "middle")
+            t_el.set("dominant-baseline", "central")
+            t_el.set("font-size", f"{dt_item['base_font_size_mm']:g}")
+            t_el.set("font-weight", "700")
+            t_el.text = dt_item.get("default_value", "")
+
+    g_cut = etree.SubElement(svg, f"{{{SVG_NS}}}g", id="cutline_contour")
+    cut_el = etree.SubElement(
+        g_cut, f"{{{SVG_NS}}}path", id="cutline_path", d=cutline_d, fill="none", stroke="#FF00FF"
+    )
+    cut_el.set("stroke-width", "0.25pt")
+    return etree.tostring(svg, xml_declaration=True, encoding="utf-8", pretty_print=True)
+
+
+def ingest_4piece_toast_sheet_sku(
+    project_root: Path,
+    sku: str,
+    defaults_path: Path,
+    defaults: dict[str, Any],
+    sheet_raw: Path,
+    master_dir: Path,
+    dpi: int,
+    bleed_mm: float,
+    tools: dict[str, Path | None],
+) -> None:
+    """Ingest YS-03 4-piece toast & jam birthday set (photo_custom, 6 circle slots, 2 dynamic texts)."""
+    slug = sku_slug(sku)
+    split_items = split_4piece_toast_sheet(sheet_raw, white_tol=12)
+
+    # Order left-to-right: 0=standee_spoon, 1=main_toast, 2=standee_jam_jar, 3=standee_fork
+    # Config order puts main_toast first for clean primary preview, followed by the 3 standees
+    piece_specs = [
+        ("main_toast", "烤吐司主板（5照片槽+岁数）", 1, 1500.0, 2.0, 8.0),
+        ("standee_spoon", "左侧红格蝴蝶结木勺立牌", 0, 800.0, 2.0, 12.0),
+        ("standee_jam_jar", "果酱瓶立牌（1照片槽+姓名）", 2, 1000.0, 2.0, 8.0),
+        ("standee_fork", "右侧蓝格蝴蝶结木叉立牌", 3, 800.0, 2.0, 14.0),
+    ]
+
+    pieces_cfg: dict[str, Any] = {}
+    ingest_report: dict[str, Any] = {
+        "sku": sku,
+        "mode": "photo_custom_4piece_sheet",
+        "ingested_at": dt.datetime.now().isoformat(timespec="seconds"),
+        "dpi": dpi,
+        "raw_sheet": sheet_raw.name,
+        "external_tools": {k: (str(v) if v else None) for k, v in tools.items()},
+        "pieces": {},
+    }
+
+    toast_slot_labels = ["Lovely", "Sweet", "Center", "Confident", "Special"]
+
+    for pkey, label, comp_idx, target_art_h_mm, cut_pad_mm, close_mm in piece_specs:
+        item = split_items[comp_idx]
+        rgba = item["rgba"]
+        sw, sh = item["tight_w"], item["tight_h"]
+
+        raw_slots_px: list[dict[str, float]] = []
+        raw_texts_px: list[dict[str, Any]] = []
+
+        if pkey == "main_toast":
+            rgba, raw_slots_px, age_box_px = clean_toast_age_placeholder_and_detect_slots(rgba)
+            raw_texts_px.append(
+                {
+                    "field": "age",
+                    "element_id": "age_text",
+                    "default_value": "5",
+                    "box_px": age_box_px,
+                    "color": "#B8322A",
+                    "font_scale_h": 0.72,
+                    "letter_spacing_ratio": 0.02,
+                }
+            )
+        elif pkey == "standee_jam_jar":
+            rgba, jar_slot_px, name_box_px = clean_jam_jar_eves_and_detect_slot(rgba)
+            raw_slots_px = [jar_slot_px]
+            raw_texts_px.append(
+                {
+                    "field": "name",
+                    "element_id": "name_text",
+                    "default_value": "Eve's",
+                    "box_px": name_box_px,
+                    "color": "#B8322A",
+                    "font_scale_h": 0.78,
+                    "letter_spacing_ratio": 0.04,
+                }
+            )
+
+        # Strictly proportional scaling (zero horizontal stretch)
+        art_h_mm = target_art_h_mm
+        mm_per_px = art_h_mm / sh
+        art_w_mm = sw * mm_per_px
+
+        trim_w_mm = float(math.ceil((art_w_mm + 40.0) / 20.0) * 20)
+        trim_h_mm = float(math.ceil((art_h_mm + 40.0) / 20.0) * 20)
+        if pkey in ("standee_spoon", "standee_fork"):
+            trim_w_mm = max(280.0, trim_w_mm)
+            trim_h_mm = max(840.0, trim_h_mm)
+        c_w_mm = trim_w_mm + 2.0 * bleed_mm
+        c_h_mm = trim_h_mm + 2.0 * bleed_mm
+
+        t_w_px = mm_to_px(c_w_mm, dpi)
+        t_h_px = mm_to_px(c_h_mm, dpi)
+        p_w_px = mm_to_px(art_w_mm, dpi)
+        p_h_px = mm_to_px(art_h_mm, dpi)
+        ox_mm = (c_w_mm - art_w_mm) / 2.0
+        oy_mm = (c_h_mm - art_h_mm) / 2.0
+        ox_px = mm_to_px(ox_mm, dpi)
+        oy_px = mm_to_px(oy_mm, dpi)
+
+        up_img, up_engine = upscale_rgba_clean(rgba, p_w_px, p_h_px, realesrgan_exe=tools["realesrgan"])
+        canvas_img = Image.new("RGBA", (t_w_px, t_h_px), (255, 255, 255, 0))
+        canvas_img.paste(up_img, (ox_px, oy_px))
+
+        # Generate smooth 1:1 closed vector cutline hugging the cleaned white-bordered outer contour
+        alpha_mask = np.asarray(canvas_img)[..., 3]
+        pre_rx = 16.0 if pkey in ("standee_spoon", "standee_fork") else 8.0
+        pre_ry = 12.0 if pkey in ("standee_spoon", "standee_fork") else 8.0
+        cut_d, cut_stats = generate_smooth_cutline_path(
+            canvas_alpha_mask=alpha_mask,
+            canvas_w_mm=c_w_mm,
+            canvas_h_mm=c_h_mm,
+            cut_offset_mm=cut_pad_mm,
+            close_bridge_mm=close_mm,
+            bleed_margin_mm=bleed_mm,
+            pre_close_rx_mm=pre_rx,
+            pre_close_ry_mm=pre_ry,
+        )
+
+        # Map photo slots & dynamic text boxes to exact canvas mm coordinates
+        slots_mm: list[dict[str, Any]] = []
+        if pkey == "main_toast":
+            for idx, sc in enumerate(raw_slots_px, start=1):
+                slots_mm.append(
+                    {
+                        "id": f"slot_{idx:02d}",
+                        "image_id": f"img_slot_{idx:02d}",
+                        "clip_id": f"clip_slot_{idx:02d}",
+                        "order": idx,
+                        "shape": "circle",
+                        "overlay_on_top": True,
+                        "label": toast_slot_labels[idx - 1],
+                        "cx_mm": round(ox_mm + sc["cx"] * mm_per_px, 2),
+                        "cy_mm": round(oy_mm + sc["cy"] * mm_per_px, 2),
+                        "r_mm": round(sc["r"] * mm_per_px, 2),
+                    }
+                )
+        elif pkey == "standee_jam_jar":
+            sc = raw_slots_px[0]
+            slots_mm.append(
+                {
+                    "id": "slot_06",
+                    "image_id": "img_slot_06",
+                    "clip_id": "clip_slot_06",
+                    "order": 6,
+                    "shape": "circle",
+                    "overlay_on_top": True,
+                    "label": "Jam Jar",
+                    "cx_mm": round(ox_mm + sc["cx"] * mm_per_px, 2),
+                    "cy_mm": round(oy_mm + sc["cy"] * mm_per_px, 2),
+                    "r_mm": round(sc["r"] * mm_per_px, 2),
+                }
+            )
+
+        dynamic_texts_mm: list[dict[str, Any]] = []
+        for dt_raw in raw_texts_px:
+            bp = dt_raw["box_px"]
+            bw_mm = round(bp["w"] * mm_per_px, 2)
+            bh_mm = round(bp["h"] * mm_per_px, 2)
+            dynamic_texts_mm.append(
+                {
+                    "field": dt_raw["field"],
+                    "element_id": dt_raw["element_id"],
+                    "default_value": dt_raw["default_value"],
+                    "color": dt_raw["color"],
+                    "base_font_size_mm": round(bh_mm * float(dt_raw["font_scale_h"]), 1),
+                    "letter_spacing_ratio": dt_raw["letter_spacing_ratio"],
+                    "box_mm": {
+                        "x": round(ox_mm + bp["x"] * mm_per_px, 2),
+                        "y": round(oy_mm + bp["y"] * mm_per_px, 2),
+                        "w": bw_mm,
+                        "h": bh_mm,
+                    },
+                }
+            )
+
+        art_name = f"{slug}_{pkey}_artwork.png"
+        tpl_name = f"{slug}_{pkey}_template.svg"
+        canvas_img.save(master_dir / art_name, format="PNG", dpi=(dpi, dpi), optimize=True)
+
+        if slots_mm or dynamic_texts_mm:
+            svg_bytes = build_photo_custom_piece_svg(
+                piece_title=f"{sku} {pkey}",
+                canvas_w_mm=c_w_mm,
+                canvas_h_mm=c_h_mm,
+                artwork_filename=art_name,
+                slots_mm=slots_mm,
+                dynamic_texts=dynamic_texts_mm,
+                cutline_d=cut_d,
+            )
+        else:
+            svg_bytes = build_side_master_svg(
+                piece_title=f"{sku} {pkey}",
+                canvas_w_mm=c_w_mm,
+                canvas_h_mm=c_h_mm,
+                artwork_filename=art_name,
+                cutline_d=cut_d,
+            )
+        (master_dir / tpl_name).write_bytes(svg_bytes)
+
+        piece_entry: dict[str, Any] = {
+            "label": label,
+            "template_file": tpl_name,
+            "trim_width_mm": trim_w_mm,
+            "trim_height_mm": trim_h_mm,
+            "bleed_mm": bleed_mm,
+            "canvas_width_mm": c_w_mm,
+            "canvas_height_mm": c_h_mm,
+            "cutline_layer_id": "cutline_contour",
+            "cutline_type": "die_cut",
+            "cut_offset_mm": 6.0,
+            "artwork_placed_mm": [round(art_w_mm, 2), round(art_h_mm, 2)],
+            "cutline_outer_bbox_mm": [cut_stats["bbox_w_mm"], cut_stats["bbox_h_mm"]],
+            "photo_slots": slots_mm,
+        }
+        if dynamic_texts_mm:
+            piece_entry["dynamic_texts"] = dynamic_texts_mm
+        pieces_cfg[pkey] = piece_entry
+
+        ingest_report["pieces"][pkey] = {
+            "sheet_bbox_px": item["sheet_bbox"],
+            "tight_crop_px": [sw, sh],
+            "artwork_placed_mm": [round(art_w_mm, 2), round(art_h_mm, 2)],
+            "trim_mm": [trim_w_mm, trim_h_mm],
+            "canvas_mm": [c_w_mm, c_h_mm],
+            "canvas_px": [t_w_px, t_h_px],
+            "slots_count": len(slots_mm),
+            "dynamic_texts": [d["field"] for d in dynamic_texts_mm],
+            "cutline_stats": cut_stats,
+            "upscale_engine": up_engine,
+        }
+        print(
+            f"[INGEST] {pkey}: tight={sw}x{sh}px -> art={art_w_mm:.1f}x{art_h_mm:.1f}mm | "
+            f"canvas={c_w_mm:g}x{c_h_mm:g}mm ({t_w_px}x{t_h_px}px) | slots={len(slots_mm)} | "
+            f"texts={[d['field'] for d in dynamic_texts_mm]} | cut_nodes={cut_stats['anchor_nodes']}"
+        )
+
+    defaults["sku_mode"] = "photo_custom"
+    defaults["delivery_mode"] = "A_CUSTOM_PRINT_PACK_ONLY"
+    defaults["has_photo_slots"] = True
+    defaults["has_dynamic_text"] = True
+    defaults["pieces"] = pieces_cfg
+    frags = set(defaults["delivery_security"].get("forbidden_name_fragments", []))
+    frags.update(["00_raw_ingest", "01_ref", "02_master", "qa_visual", "artwork", "raw", "template", "master", "manifest"])
+    defaults["delivery_security"]["forbidden_name_fragments"] = sorted(frags)
+
+    save_json(defaults_path, defaults)
+    save_json(master_dir / "ingest_manifest.json", ingest_report)
+    print(f"[DONE] Updated {defaults_path} (4 pieces, mode=photo_custom, 6 circle slots, 2 dynamic texts)")
+    print(f"[DONE] Real master artworks & layered templates written to {master_dir}")
+
+
 def ingest_sku(
     project_root: Path,
     sku: str,
@@ -1053,6 +1681,25 @@ def ingest_sku(
         "[INFO] External CLI tools: "
         + ", ".join(f"{k}={v if v else 'NOT_INSTALLED'}" for k, v in tools.items())
     )
+
+    # Auto-detect 4-piece toast/jam sheet workflow (<slug>_sheet_raw.*)
+    toast_sheet_raw = next(
+        (raw_dir / f"{slug}_sheet_raw{ext}" for ext in (".jpg", ".jpeg", ".png") if (raw_dir / f"{slug}_sheet_raw{ext}").exists()),
+        None,
+    )
+    if toast_sheet_raw is not None:
+        ingest_4piece_toast_sheet_sku(
+            project_root=project_root,
+            sku=sku,
+            defaults_path=defaults_path,
+            defaults=defaults,
+            sheet_raw=toast_sheet_raw,
+            master_dir=master_dir,
+            dpi=dpi,
+            bleed_mm=bleed_mm,
+            tools=tools,
+        )
+        return
 
     # Auto-detect 2-file fixed sheet workflow (main_board_raw.* + standees_sheet_raw.*)
     has_sheet_raw = any((raw_dir / f"standees_sheet_raw{ext}").exists() for ext in (".jpg", ".jpeg", ".png"))

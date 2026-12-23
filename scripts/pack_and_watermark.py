@@ -34,9 +34,12 @@ from common import (
     IMAGE_EXTS,
     collect_forbidden_hashes,
     expected_delivery_whitelist,
+    get_dynamic_text_fields,
     get_order_paths,
+    get_primary_piece_key,
     get_project_root,
     get_sku_mode,
+    get_total_photo_slots,
     load_json,
     load_sku_defaults,
     natural_sort_key,
@@ -54,14 +57,24 @@ def build_print_guide_text(
     prefix: str,
 ) -> str:
     has_dynamic_text = get_sku_mode(defaults) in ("photo_custom", "text_only")
-    nickname = str(order_cfg.get("baby_nickname") or defaults["typography"]["default_nickname"]) if has_dynamic_text else "固定成品套装（无需改字填图）"
+    dyn_fields = get_dynamic_text_fields(defaults)
+    if dyn_fields:
+        parts = []
+        for f in dyn_fields:
+            key = f["field"]
+            val = order_cfg.get(key) or (order_cfg.get("dynamic_fields") or {}).get(key) or f.get("default_value", "")
+            parts.append(f"{key}={val}")
+        nickname = " / ".join(parts)
+    else:
+        nickname = str(order_cfg.get("baby_nickname") or defaults["typography"]["default_nickname"]) if has_dynamic_text else "固定成品套装（无需改字填图）"
     bleed_default = int(defaults.get("bleed_mm", 10))
     color_mode = str(manifest.get("color_mode_effective", "srgb")).upper()
     icc_used = manifest.get("icc_profile_used")
     color_desc = f"CMYK（已通过 ICC 配置 {icc_used} 专业转换）" if icc_used else "标准 sRGB（未使用无配置粗暴公式转 CMYK，建议加工店按自家写真机/UV机 ICC 曲线输出）"
-    main_cfg = defaults["pieces"]["main_board"]
+    primary_key = get_primary_piece_key(defaults)
+    main_cfg = defaults["pieces"][primary_key]
     main_cm = f"{int(main_cfg['trim_width_mm']//10)}×{int(main_cfg['trim_height_mm']//10)}cm"
-    side_count = len([k for k in defaults["pieces"].keys() if k != "main_board"])
+    side_count = len([k for k in defaults["pieces"].keys() if k != primary_key])
 
     lines = [
         "============================================================",
@@ -123,18 +136,28 @@ def build_print_guide_html(
     prefix: str,
 ) -> str:
     has_dynamic_text = get_sku_mode(defaults) in ("photo_custom", "text_only")
-    nickname = (
-        html.escape(str(order_cfg.get("baby_nickname") or defaults["typography"]["default_nickname"]))
-        if has_dynamic_text
-        else "固定成品套装（无改字填图）"
-    )
+    dyn_fields = get_dynamic_text_fields(defaults)
+    if dyn_fields:
+        parts = []
+        for f in dyn_fields:
+            key = f["field"]
+            val = order_cfg.get(key) or (order_cfg.get("dynamic_fields") or {}).get(key) or f.get("default_value", "")
+            parts.append(f"{key}={val}")
+        nickname = html.escape(" / ".join(parts))
+    else:
+        nickname = (
+            html.escape(str(order_cfg.get("baby_nickname") or defaults["typography"]["default_nickname"]))
+            if has_dynamic_text
+            else "固定成品套装（无改字填图）"
+        )
     order_id = html.escape(str(order_cfg["order_id"]))
     set_id = html.escape(str(defaults["set_id"]))
     set_name = html.escape(str(defaults["set_name"]))
     bleed_default = int(defaults.get("bleed_mm", 10))
-    main_cfg = defaults["pieces"]["main_board"]
+    primary_key = get_primary_piece_key(defaults)
+    main_cfg = defaults["pieces"][primary_key]
     main_cm = f"{int(main_cfg['trim_width_mm']//10)}×{int(main_cfg['trim_height_mm']//10)}cm"
-    side_count = len([k for k in defaults["pieces"].keys() if k != "main_board"])
+    side_count = len([k for k in defaults["pieces"].keys() if k != primary_key])
     icc_used = manifest.get("icc_profile_used")
     color_badge = (
         f"CMYK（ICC: {html.escape(str(icc_used))}）"
@@ -358,8 +381,9 @@ def build_xhs_showcase_html(
     bg_hex = str(defaults["showcase"].get("background_hex", "#F7F3EC"))
     wm_svg = build_watermark_svg_overlay(w_px, h_px, wm_cfg, order_cfg, watermark_logo_dir)
     piece_keys = list(defaults["pieces"].keys())
+    primary_key = get_primary_piece_key(defaults)
     set_id = html.escape(str(defaults["set_id"]))
-    main_cfg = defaults["pieces"]["main_board"]
+    main_cfg = defaults["pieces"][primary_key]
     main_cm = f"{int(main_cfg['trim_width_mm'] // 10)}×{int(main_cfg['trim_height_mm'] // 10)}cm"
     bleed_mm = int(main_cfg["bleed_mm"])
 
@@ -511,13 +535,22 @@ def build_xhs_showcase_html(
 </html>
 """
 
-    # Generic gallery layout for multi-piece fixed sets (e.g. YS-02: rectangular backdrop + 3 die-cut standees)
-    side_keys = [k for k in piece_keys if k != "main_board"]
-    main_png = output_dir / f"{prefix}_main_board_print.png"
-    main_cut_svg = output_dir / f"{prefix}_main_board_cutline.svg"
+    # Generic gallery layout for multi-piece sets (e.g. YS-02 fixed set, YS-03 toast & jam 4-piece photo custom)
+    side_keys = [k for k in piece_keys if k != primary_key]
+    main_png = output_dir / f"{prefix}_{primary_key}_print.png"
+    main_cut_svg = output_dir / f"{prefix}_{primary_key}_cutline.svg"
     main_vb, main_d = extract_cutline_path_d(main_cut_svg)
     main_vb_parts = main_vb.split()
     main_uri = image_to_resized_data_uri(main_png, 1100)
+
+    is_rect_main = main_cfg.get("cutline_type") == "rectangle"
+    total_slots = get_total_photo_slots(defaults)
+    sku_mode = get_sku_mode(defaults)
+    sub_desc = (
+        f"照片定制 {len(piece_keys)}件套：含 {total_slots} 个圆形照片槽 + 定制文字 · 标配 1:1 矢量刀线"
+        if sku_mode == "photo_custom"
+        else f"固定成品套装：主背景板（{main_cm}）+ {len(side_keys)}件独立异形立牌 · 含 1:1 矢量刀线"
+    )
 
     standees_html = []
     for idx, skey in enumerate(side_keys, start=1):
@@ -528,8 +561,7 @@ def build_xhs_showcase_html(
         suri = image_to_resized_data_uri(s_png, 700)
         scfg = defaults["pieces"][skey]
         s_cm = f"{int(scfg['trim_width_mm']//10)}×{int(scfg['trim_height_mm']//10)}cm"
-        # Proportional visual sizing for foreground standees
-        rel_h = max(160, min(330, int(round(float(scfg["trim_height_mm"]) * 0.30))))
+        rel_h = max(165, min(310, int(round(float(scfg["trim_height_mm"]) * 0.29))))
         standees_html.append(
             f"<div class='standee-item'>"
             f"  <div class='standee-svg-wrap' style='height:{rel_h}px;'>"
@@ -545,6 +577,8 @@ def build_xhs_showcase_html(
 
     set_name = html.escape(str(defaults["set_name"]))
     total_cnt = len(piece_keys)
+    main_stroke_svg = "" if is_rect_main else f"<path d='{main_d}' fill='none' stroke='#FFFFFF' stroke-width='10'/>"
+    main_poster_w = "470px" if is_rect_main else "540px"
     return f"""<!doctype html>
 <html lang="zh-CN">
 <head>
@@ -594,7 +628,7 @@ def build_xhs_showcase_html(
     padding: 12px 0;
   }}
   .main-poster {{
-    width: 470px;
+    width: {main_poster_w};
     filter: drop-shadow(0 18px 26px rgba(95, 42, 34, 0.22));
     border-radius: 8px;
     overflow: hidden;
@@ -605,8 +639,8 @@ def build_xhs_showcase_html(
     display: flex;
     align-items: flex-end;
     justify-content: space-evenly;
-    gap: 16px;
-    padding: 4px 10px 0 10px;
+    gap: 14px;
+    padding: 4px 8px 0 8px;
   }}
   .standee-item {{
     display: flex;
@@ -621,13 +655,14 @@ def build_xhs_showcase_html(
     filter: drop-shadow(0 12px 18px rgba(95, 42, 34, 0.20));
   }}
   .standee-cap {{
-    font-size: 14px;
+    font-size: 13.5px;
     font-weight: 600;
     color: #824B44;
     background: rgba(255, 252, 248, 0.85);
-    padding: 3px 10px;
+    padding: 3px 9px;
     border-radius: 999px;
     border: 1px solid #EED6D1;
+    white-space: nowrap;
   }}
   .footer-card {{
     background: rgba(255, 253, 248, 0.92);
@@ -656,7 +691,7 @@ def build_xhs_showcase_html(
     <div class="top-header">
       <div class="pill">{set_id} · {set_name}</div>
       <div class="title">{set_name} {total_cnt}件套</div>
-      <div class="subtitle">固定成品套装：主背景板（{main_cm}）+ {len(side_keys)}件独立异形立牌 · 含 1:1 矢量刀线</div>
+      <div class="subtitle">{sub_desc}</div>
     </div>
 
     <div class="stage-fixed">
@@ -664,6 +699,7 @@ def build_xhs_showcase_html(
         <svg viewBox="{main_vb}" xmlns="http://www.w3.org/2000/svg">
           <defs><clipPath id="xhs_clip_main_fixed"><path d="{main_d}"/></clipPath></defs>
           <image href="{main_uri}" x="0" y="0" width="{main_vb_parts[2]}" height="{main_vb_parts[3]}" clip-path="url(#xhs_clip_main_fixed)"/>
+          {main_stroke_svg}
         </svg>
       </div>
       <div class="standees-row">

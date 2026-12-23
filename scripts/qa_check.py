@@ -35,6 +35,7 @@ from common import (
     collect_forbidden_hashes,
     expected_delivery_whitelist,
     get_order_paths,
+    get_primary_piece_key,
     get_project_root,
     load_json,
     load_sku_defaults,
@@ -249,7 +250,8 @@ def check_cutline_piece(
 
 def check_qa_visuals(qa: QARunner, defaults: dict[str, Any], qa_visual_dir: Path) -> None:
     cat = "QA_VISUAL"
-    side_keys = [k for k in defaults["pieces"].keys() if k != "main_board"]
+    primary_key = get_primary_piece_key(defaults)
+    side_keys = [k for k in defaults["pieces"].keys() if k != primary_key]
     expected = ["qa_overlay_main.png", "qa_crop_1to1_detail.png"]
     if side_keys:
         if side_keys == ["left_spoon", "right_fork"]:

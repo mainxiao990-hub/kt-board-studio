@@ -1,0 +1,245 @@
+{
+  "set_id": "YS-03",
+  "set_name": "吐司果酱生日",
+  "delivery_mode": "A_CUSTOM_PRINT_PACK_ONLY",
+  "dpi": 100,
+  "bleed_mm": 10.0,
+  "color_mode": "RGB",
+  "alpha_policy": "opaque_rgb",
+  "typography": {
+    "nickname_font_file": "ResourceHanRoundedCN-Bold.ttf",
+    "nickname_font_family": "YS01CommercialFont",
+    "fallback_font_stack": "'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif",
+    "default_nickname": "小糯米",
+    "default_subtitle": "",
+    "base_font_size_mm": 52.8,
+    "max_chars_before_shrink": 4
+  },
+  "pieces": {
+    "main_toast": {
+      "label": "烤吐司主板（5照片槽+岁数）",
+      "template_file": "ys03_main_toast_template.svg",
+      "trim_width_mm": 1420.0,
+      "trim_height_mm": 1540.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 1440.0,
+      "canvas_height_mm": 1560.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 6.0,
+      "artwork_placed_mm": [
+        1370.29,
+        1500.0
+      ],
+      "cutline_outer_bbox_mm": [
+        1373.0,
+        1503.0
+      ],
+      "photo_slots": [
+        {
+          "id": "slot_01",
+          "image_id": "img_slot_01",
+          "clip_id": "clip_slot_01",
+          "order": 1,
+          "shape": "circle",
+          "overlay_on_top": true,
+          "label": "Lovely",
+          "cx_mm": 344.78,
+          "cy_mm": 490.92,
+          "r_mm": 122.73
+        },
+        {
+          "id": "slot_02",
+          "image_id": "img_slot_02",
+          "clip_id": "clip_slot_02",
+          "order": 2,
+          "shape": "circle",
+          "overlay_on_top": true,
+          "label": "Sweet",
+          "cx_mm": 1058.69,
+          "cy_mm": 491.06,
+          "r_mm": 122.66
+        },
+        {
+          "id": "slot_03",
+          "image_id": "img_slot_03",
+          "clip_id": "clip_slot_03",
+          "order": 3,
+          "shape": "circle",
+          "overlay_on_top": true,
+          "label": "Center",
+          "cx_mm": 691.05,
+          "cy_mm": 911.77,
+          "r_mm": 134.77
+        },
+        {
+          "id": "slot_04",
+          "image_id": "img_slot_04",
+          "clip_id": "clip_slot_04",
+          "order": 4,
+          "shape": "circle",
+          "overlay_on_top": true,
+          "label": "Confident",
+          "cx_mm": 345.4,
+          "cy_mm": 1168.86,
+          "r_mm": 122.47
+        },
+        {
+          "id": "slot_05",
+          "image_id": "img_slot_05",
+          "clip_id": "clip_slot_05",
+          "order": 5,
+          "shape": "circle",
+          "overlay_on_top": true,
+          "label": "Special",
+          "cx_mm": 1058.67,
+          "cy_mm": 1168.9,
+          "r_mm": 122.37
+        }
+      ],
+      "dynamic_texts": [
+        {
+          "field": "age",
+          "element_id": "age_text",
+          "default_value": "5",
+          "color": "#B8322A",
+          "base_font_size_mm": 206.7,
+          "letter_spacing_ratio": 0.02,
+          "box_mm": {
+            "x": 560.62,
+            "y": 346.01,
+            "w": 287.03,
+            "h": 287.03
+          }
+        }
+      ]
+    },
+    "standee_spoon": {
+      "label": "左侧红格蝴蝶结木勺立牌",
+      "template_file": "ys03_standee_spoon_template.svg",
+      "trim_width_mm": 280.0,
+      "trim_height_mm": 840.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 300.0,
+      "canvas_height_mm": 860.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 6.0,
+      "artwork_placed_mm": [
+        226.84,
+        800.0
+      ],
+      "cutline_outer_bbox_mm": [
+        230.0,
+        802.5
+      ],
+      "photo_slots": []
+    },
+    "standee_jam_jar": {
+      "label": "果酱瓶立牌（1照片槽+姓名）",
+      "template_file": "ys03_standee_jam_jar_template.svg",
+      "trim_width_mm": 680.0,
+      "trim_height_mm": 1040.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 700.0,
+      "canvas_height_mm": 1060.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 6.0,
+      "artwork_placed_mm": [
+        638.17,
+        1000.0
+      ],
+      "cutline_outer_bbox_mm": [
+        640.5,
+        1003.5
+      ],
+      "photo_slots": [
+        {
+          "id": "slot_06",
+          "image_id": "img_slot_06",
+          "clip_id": "clip_slot_06",
+          "order": 6,
+          "shape": "circle",
+          "overlay_on_top": true,
+          "label": "Jam Jar",
+          "cx_mm": 350.0,
+          "cy_mm": 579.77,
+          "r_mm": 96.06
+        }
+      ],
+      "dynamic_texts": [
+        {
+          "field": "name",
+          "element_id": "name_text",
+          "default_value": "Eve's",
+          "color": "#B8322A",
+          "base_font_size_mm": 73.1,
+          "letter_spacing_ratio": 0.04,
+          "box_mm": {
+            "x": 187.82,
+            "y": 308.06,
+            "w": 316.16,
+            "h": 93.77
+          }
+        }
+      ]
+    },
+    "standee_fork": {
+      "label": "右侧蓝格蝴蝶结木叉立牌",
+      "template_file": "ys03_standee_fork_template.svg",
+      "trim_width_mm": 280.0,
+      "trim_height_mm": 840.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 300.0,
+      "canvas_height_mm": 860.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 6.0,
+      "artwork_placed_mm": [
+        236.33,
+        800.0
+      ],
+      "cutline_outer_bbox_mm": [
+        239.5,
+        803.5
+      ],
+      "photo_slots": []
+    }
+  },
+  "showcase": {
+    "width_px": 1080,
+    "height_px": 1440,
+    "aspect_ratio": "3:4",
+    "background_hex": "#F7F3EC"
+  },
+  "delivery_security": {
+    "forbidden_extensions": [
+      ".fig",
+      ".json",
+      ".ttf",
+      ".otf",
+      ".woff",
+      ".woff2",
+      ".py",
+      ".md"
+    ],
+    "forbidden_name_fragments": [
+      "00_raw_ingest",
+      "01_ref",
+      "02_master",
+      "artwork",
+      "defaults",
+      "input_photos",
+      "manifest",
+      "master",
+      "order.json",
+      "qa_visual",
+      "raw",
+      "template"
+    ]
+  },
+  "sku_mode": "photo_custom",
+  "has_photo_slots": true,
+  "has_dynamic_text": true
+}
