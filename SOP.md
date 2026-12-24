@@ -48,15 +48,21 @@ python scripts/run_order.py --set YS-03 --order TEST_001
 
 ---
 
-## 三、离线电子选款菜单更新（`menu_site/`）
+## 三、离线电子选款菜单更新与公网发布（`menu_site/`）
 
 1. 编辑 `config\menu_catalog.json` 中的 `items`（调价改 `price`、排序改 `sort_order`、上下架改 `visible: true/false`）。
-2. 一键重新生成零外链离线目录：
+2. 一键重新生成零外链离线单文件目录：
 ```powershell
 cd D:\Projects\kt-board-studio
 python scripts/build_menu.py
 ```
-- 仅从 `sets\<SKU>\04_showcase_xhs\` 读取带水印图，压缩至 `≤1080px` 输出至 `menu_site\images\`。
+- 仅从 `sets\<SKU>\04_showcase_xhs\` 读取带水印图，压缩内嵌生成单文件 `menu_site\index.html`（0 外链）。
+3. 一键同步发布至独立公开 GitHub Pages 菜单库（**只推 `index.html` 与 `.nojekyll`，绝不触碰私有源码库**）：
+```powershell
+cd D:\Projects\kt-board-studio
+python scripts/publish_menu.py
+```
+- 公开选款网址：`https://mainxiao990-hub.github.io/form-mood-menu/`
 
 ---
 
