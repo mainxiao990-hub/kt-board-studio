@@ -1,0 +1,99 @@
+{
+  "set_id": "YS-05",
+  "set_name": "红线派对周岁板",
+  "delivery_mode": "A_CUSTOM_PRINT_PACK_ONLY",
+  "sku_mode": "photo_custom",
+  "has_photo_slots": true,
+  "has_dynamic_text": true,
+  "dpi": 100,
+  "bleed_mm": 10.0,
+  "color_mode": "RGB",
+  "alpha_policy": "opaque_rgb",
+  "typography": {
+    "nickname_font_file": "DynaPuff-Bold.ttf",
+    "nickname_font_family": "YS05DynaPuffFont",
+    "fallback_font_stack": "'ResourceHanRoundedCN-Bold', 'Microsoft YaHei', sans-serif",
+    "default_nickname": "",
+    "default_subtitle": "",
+    "base_font_size_mm": 430.0,
+    "max_chars_before_shrink": 2
+  },
+  "pieces": {
+    "main_board": {
+      "label": "红线波浪周岁主背景板（1照片位+动态岁数）",
+      "template_file": "ys05_main_template.svg",
+      "trim_width_mm": 1500.0,
+      "trim_height_mm": 2100.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 1520.0,
+      "canvas_height_mm": 2120.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "rectangle",
+      "cut_offset_mm": 0.0,
+      "photo_slots": [
+        {
+          "id": "slot_01",
+          "image_id": "img_slot_01",
+          "clip_id": "clip_slot_01",
+          "order": 1,
+          "shape": "circle",
+          "overlay_on_top": false,
+          "label": "Baby Portrait",
+          "cx_mm": 760.0,
+          "cy_mm": 1370.0,
+          "r_mm": 184.0
+        }
+      ],
+      "dynamic_texts": [
+        {
+          "field": "age",
+          "element_id": "age_text",
+          "default_value": "1",
+          "color": "#D6261E",
+          "font_file": "DynaPuff-Bold.ttf",
+          "font_family": "YS05DynaPuffFont",
+          "base_font_size_mm": 430.0,
+          "letter_spacing_ratio": 0.02,
+          "box_mm": {
+            "x": 460.0,
+            "y": 655.0,
+            "w": 600.0,
+            "h": 465.0
+          }
+        }
+      ]
+    }
+  },
+  "showcase": {
+    "width_px": 1080,
+    "height_px": 1440,
+    "aspect_ratio": "3:4",
+    "background_hex": "#F9F2EC"
+  },
+  "delivery_security": {
+    "forbidden_extensions": [
+      ".fig",
+      ".json",
+      ".ttf",
+      ".otf",
+      ".woff",
+      ".woff2",
+      ".py",
+      ".md"
+    ],
+    "forbidden_name_fragments": [
+      "00_raw_ingest",
+      "01_ref",
+      "02_master",
+      "artwork",
+      "defaults",
+      "input_photos",
+      "manifest",
+      "master",
+      "order.json",
+      "qa_visual",
+      "raw",
+      "template"
+    ]
+  }
+}

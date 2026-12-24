@@ -660,14 +660,22 @@ def build_xhs_showcase_html(
     main_vb_parts = main_vb.split()
     main_uri = image_to_resized_data_uri(main_png, 1100)
 
+    is_single_piece = len(side_keys) == 0
     is_rect_main = main_cfg.get("cutline_type") == "rectangle"
     total_slots = get_total_photo_slots(defaults)
     sku_mode = get_sku_mode(defaults)
-    sub_desc = (
-        f"照片定制 {len(piece_keys)}件套：含 {total_slots} 个圆形照片槽 + 定制文字 · 标配 1:1 矢量刀线"
-        if sku_mode == "photo_custom"
-        else f"固定成品套装：主背景板（{main_cm}）+ {len(side_keys)}件独立异形立牌 · 含 1:1 矢量刀线"
-    )
+    if is_single_piece:
+        sub_desc = (
+            f"照片定制单板（{main_cm}）：含 {total_slots} 个圆形照片位 + 动态改字 · 标配 1:1 矢量刀线"
+            if sku_mode == "photo_custom"
+            else f"单板成品（{main_cm}）· 标配 1:1 矢量刀线（兼容CDR）"
+        )
+    else:
+        sub_desc = (
+            f"照片定制 {len(piece_keys)}件套：含 {total_slots} 个圆形照片槽 + 定制文字 · 标配 1:1 矢量刀线"
+            if sku_mode == "photo_custom"
+            else f"固定成品套装：主背景板（{main_cm}）+ {len(side_keys)}件独立异形立牌 · 含 1:1 矢量刀线"
+        )
 
     standees_html = []
     for idx, skey in enumerate(side_keys, start=1):
@@ -694,8 +702,26 @@ def build_xhs_showcase_html(
 
     set_name = html.escape(str(defaults["set_name"]))
     total_cnt = len(piece_keys)
+    title_text = f"{set_name}" if is_single_piece else f"{set_name} {total_cnt}件套"
+    footer_left_text = (
+        f"落地主背景板 {main_cm}（标准矩形裁切）"
+        if is_single_piece
+        else f"主背景板 {main_cm} + {len(side_keys)}件异形立牌"
+    )
+    standees_block_html = (
+        ""
+        if is_single_piece
+        else f'<div class="standees-row">{"".join(standees_html)}</div>'
+    )
     main_stroke_svg = "" if is_rect_main else f"<path d='{main_d}' fill='none' stroke='#FFFFFF' stroke-width='10'/>"
-    main_poster_w = "470px" if is_rect_main else "540px"
+    if is_single_piece:
+        main_poster_w = "650px"
+    else:
+        base_w = 470 if is_rect_main else 540
+        main_aspect = float(main_cfg["canvas_width_mm"]) / max(1.0, float(main_cfg["canvas_height_mm"]))
+        # Prevent tall narrow boards (like YS-06 clipboard) from pushing standees & footer off the 1440px canvas
+        capped_w = min(base_w, int(round(610.0 * main_aspect)))
+        main_poster_w = f"{max(280, capped_w)}px"
     return f"""<!doctype html>
 <html lang="zh-CN">
 <head>
@@ -807,7 +833,7 @@ def build_xhs_showcase_html(
   <div class="frame">
     <div class="top-header">
       <div class="pill">{set_id} · {set_name}</div>
-      <div class="title">{set_name} {total_cnt}件套</div>
+      <div class="title">{title_text}</div>
       <div class="subtitle">{sub_desc}</div>
     </div>
 
@@ -819,14 +845,12 @@ def build_xhs_showcase_html(
           {main_stroke_svg}
         </svg>
       </div>
-      <div class="standees-row">
-        {"".join(standees_html)}
-      </div>
+      {standees_block_html}
     </div>
 
     <div class="footer-card">
       <div>
-        <div class="footer-left">主背景板 {main_cm} + {len(side_keys)}件异形立牌</div>
+        <div class="footer-left">{footer_left_text}</div>
         <div class="footer-sub">{dpi}DPI TIFF/JPG/PNG（单边{bleed_mm}mm出血）+ 1:1 矢量刀线（兼容CDR）+ 印前说明单</div>
       </div>
       <div class="footer-badge">成品印刷包交付</div>

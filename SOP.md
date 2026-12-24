@@ -35,24 +35,23 @@ python scripts/new_order.py --set YS-02 --order ORD_20261222_02 --run
 
 ---
 
-## 二、上新款式（聊天框零干预全自动托管模式）
+## 二、上新与补图（双打零额度托管模式 · `inbox_refs/`）
 
-> 完整规则见：[docs/REPLICATE_SKU_SOP.md](docs/REPLICATE_SKU_SOP.md)（底层工程细节参见 [docs/AUTO_ADD_SKU_SOP.md](docs/AUTO_ADD_SKU_SOP.md)）。
+> 完整规范见：[docs/REPLICATE_SKU_SOP.md](docs/REPLICATE_SKU_SOP.md)（底层工程细节参见 [docs/AUTO_ADD_SKU_SOP.md](docs/AUTO_ADD_SKU_SOP.md)）。
 
-### 1. 日常上新主流程（直接发图托管）
-1. **直接发参考图进聊天框**（1 张或多张）；系统自动归档至 `sets\YS-XX\00_raw_ingest\`（已被 `.gitignore` 忽略；若未传图会立即提醒重传，绝不猜图）。
-2. **全程零打扰自动完成**：
-   - 自动顺延 `YS-XX` 编号、拟定 4~8 字中文名并归类（`生日周岁 / 订婚迎宾 / 圣诞节 / 新春年会 / 长辈寿宴 / 主题派对`）；
-   - 自动判定模式并写入**正式阶梯价**（不标“示例价”）：
-     - `fixed_set`（0 照片 0 改字）→ **`¥39`**
-     - `text_custom`（0 照片仅改字）→ **`¥49`**
-     - `photo_custom`（1~6 张照片）→ **`¥59`**
-     - `photo_custom`（7 张及以上照片）→ **`¥68`**
-   - 自动按最稳路线重建 100 DPI 母版 + 1:1 矢量刀线 + 酒店实景图（额度暂满时自动降级 `render_scene.py` 先出 1:1 实景并标注「待补氛围大片」）+ 自我目检返工；
-   - 自动跑通 `TEST_001`（`--strict-commercial` `WARN=0, FAIL=0`）、更新 `config\menu_catalog.json`、重编本地 `menu_site\index.html` 并跑通 `python scripts/verify_all.py`。
-3. **停在终审门禁（严禁擅自上线）**：
-   - 全绿后仅呈交「终审验收单」（SKU 汇总表 + 实景/拆件/本地菜单链接 + `verify_all.py` 摘要），**绝不提前跑 `publish_menu.py` 或 `git push`**。
-   - 用户确认「通过 / 上线」后，再一键同步公网菜单并推送私有库。
+### 1. 日常上新 / 补图主流程（Gemini 生图 + 本地 0 生图消耗流水线）
+1. **统一投图进 `inbox_refs\`**（`D:\Projects\kt-board-studio\inbox_refs\`，已加入 `.gitignore`，亦保留聊天框传图作备用），然后在聊天框发一句 **「跑新图」**：
+   - 若旁有同名 `.txt` / `.md` 说明单，优先按说明单覆盖款名、分类、定价与定制位。
+   - **带已有款号前缀**（如 `YS01_scene_bg.jpg`、`YS03_sample_grid.jpg`）：自动识别为**老款升级**（`*_scene*` 走实景封装与 100 DPI 原稿贴回修锐，`*_sample*` 走替换样图重跑），**严禁误新建 SKU**。
+   - **无已有款号前缀**：自动顺延分配下一个 `YS-XX`，归档至 `sets\YS-XX\00_raw_ingest\` 并清空 `inbox_refs\` 防重复跑。
+2. **默认 0 生图消耗（省额度红线）**：
+   - Agent 默认**不调用内置生图工具**；若缺少复杂插画母版、酒店氛围大片或实拍样图，先用纯代码/矢量或共用底图 `assets\scenes\hotel_private_room_3x4.jpg` 跑通全链路，并在终审单末尾附 **「Gemini 待补图提示词清单」**（含比例、文件名与英文 Prompt），待你用 Gemini 生完丢进 `inbox_refs\` 后喊「跑新图」无缝补齐。
+3. **自动决策与正式阶梯价**（不标“示例价”）：
+   - 自动拟 4~8 字中文名与分类（`生日周岁 / 订婚迎宾 / 圣诞节 / 新春年会 / 长辈寿宴 / 主题派对`）；
+   - 阶梯定价：`fixed_set`（0 照片 0 改字）→ **`¥39`**｜`text_custom`（仅改字）→ **`¥49`**｜`photo_custom`（1~6 照）→ **`¥59`**｜`photo_custom`（7+ 照）→ **`¥68`**。
+4. **全绿回归并停在终审门禁（严禁擅自上线）**：
+   - 自动跑通 `TEST_001`（`--strict-commercial` `WARN=0, FAIL=0`）、重编 `menu_site\index.html` 与 `python scripts/verify_all.py` 全绿；
+   - **绝不自动执行 `publish_menu.py` 或 `git push`**，待你终审回复 **「上线」** 后再同步公开选款网页并推送私有源码库。
 
 ### 2. 手动命令行初始化参考（如需手工操作）
 ```powershell
@@ -73,12 +72,13 @@ cd D:\Projects\kt-board-studio
 python scripts/build_menu.py
 ```
 - 仅从 `sets\<SKU>\04_showcase_xhs\` 读取带水印图，压缩内嵌生成单文件 `menu_site\index.html`（0 外链）。
-3. 一键同步发布至独立公开 GitHub Pages 菜单库（**只推 `index.html` 与 `.nojekyll`，绝不触碰私有源码库**）：
+3. 一键同步发布至独立公开菜单库（**只推 `index.html` 与 `.nojekyll`，绝不触碰私有源码库**，推送后 Cloudflare Pages 与 GitHub Pages 自动双端同步更新）：
 ```powershell
 cd D:\Projects\kt-board-studio
 python scripts/publish_menu.py
 ```
-- 公开选款网址：`https://mainxiao990-hub.github.io/form-mood-menu/`
+- 主用加速网址（Cloudflare Pages）：`https://form-mood-menu.pages.dev/`
+- 备用网址（GitHub Pages）：`https://mainxiao990-hub.github.io/form-mood-menu/`
 
 ---
 

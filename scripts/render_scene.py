@@ -855,6 +855,35 @@ def render_scene_for_order(
             {"key": "standee_right_stack", "x_mm": x_right, "z_order": 1, "ground_offset_px": 2, "depth_shadow": False},
             {"key": "standee_top_slice", "x_mm": x_slice, "z_order": 2, "ground_offset_px": 14, "depth_shadow": True},
         ]
+    elif set(piece_keys) == {
+        "main_clipboard",
+        "standee_left_tree",
+        "standee_animal_trio",
+        "standee_right_arch_lion",
+        "standee_right_tree",
+    }:
+        # YS-06: 5-piece layered forest clipboard & storybook animal friends assembly
+        w_ltree = cutouts["standee_left_tree"]["actual_w_mm"]
+        w_clip = cutouts["main_clipboard"]["actual_w_mm"]
+        w_trio = cutouts["standee_animal_trio"]["actual_w_mm"]
+        w_arch = cutouts["standee_right_arch_lion"]["actual_w_mm"]
+        w_rtree = cutouts["standee_right_tree"]["actual_w_mm"]
+        x_ltree = 0.0
+        x_clip = x_ltree + w_ltree * 0.86
+        # Curved arch with yellow lion attaches near upper-right edge of clipboard so lion peeks ABOVE bunny ears
+        x_arch = x_clip + w_clip * 0.88
+        # Animal trio stands warmly in front of lower-right clipboard (below HAPPY BIRTHDAY)
+        x_trio = x_clip + w_clip * 0.42
+        # Small mint pine tree anchors the far-right foreground
+        x_rtree = x_arch + w_arch * 0.56
+        total_w_mm = max(x_arch + w_arch, x_trio + w_trio, x_rtree + w_rtree)
+        layout_plan = [
+            {"key": "standee_right_arch_lion", "x_mm": x_arch, "z_order": 0, "ground_offset_px": -175, "depth_shadow": False},
+            {"key": "main_clipboard", "x_mm": x_clip, "z_order": 1, "ground_offset_px": 0, "depth_shadow": False},
+            {"key": "standee_left_tree", "x_mm": x_ltree, "z_order": 2, "ground_offset_px": 6, "depth_shadow": True},
+            {"key": "standee_right_tree", "x_mm": x_rtree, "z_order": 2, "ground_offset_px": 8, "depth_shadow": True},
+            {"key": "standee_animal_trio", "x_mm": x_trio, "z_order": 3, "ground_offset_px": 14, "depth_shadow": True},
+        ]
     else:
         cur_x_mm = 0.0
         for idx, key in enumerate(piece_keys):

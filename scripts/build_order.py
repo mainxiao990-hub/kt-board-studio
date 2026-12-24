@@ -162,14 +162,54 @@ def collect_order_photos(
     return result
 
 
+_YUNET_DETECTOR_CACHE: dict[str, Any] = {}
+
+
+def detect_primary_face_center_norm(img_rgb: Image.Image) -> tuple[float, float] | None:
+    """
+    Use local OpenCV YuNet ONNX (~227 KB) to find the largest face center (nx, ny in 0..1)
+    with slight headroom bias for circular portrait framing. Returns None if model missing or no face found.
+    """
+    model_path = get_project_root() / "assets" / "models" / "face_detection_yunet_2023mar.onnx"
+    if not model_path.exists():
+        return None
+    try:
+        import cv2
+
+        w, h = img_rgb.size
+        # Downscale probe to max 640px for fast <10ms inference
+        scale = min(1.0, 640.0 / max(w, h))
+        pw, ph = max(32, int(round(w * scale))), max(32, int(round(h * scale)))
+        bgr = cv2.cvtColor(np.asarray(img_rgb.resize((pw, ph), Image.Resampling.BILINEAR)), cv2.COLOR_RGB2BGR)
+        det = _YUNET_DETECTOR_CACHE.get("det")
+        if det is None:
+            det = cv2.FaceDetectorYN.create(str(model_path), "", (pw, ph), 0.65, 0.3, 10)
+            _YUNET_DETECTOR_CACHE["det"] = det
+        else:
+            det.setInputSize((pw, ph))
+        _, faces = det.detect(bgr)
+        if faces is None or len(faces) == 0:
+            return None
+        # Pick largest confident face
+        best = max(faces, key=lambda f: float(f[2]) * float(f[3]))
+        fx, fy, fw, fh = float(best[0]), float(best[1]), float(best[2]), float(best[3])
+        # Slight upward bias (0.44 * fh) so hair & forehead get natural headroom inside circular slot
+        cx_norm = (fx + fw * 0.50) / pw
+        cy_norm = (fy + fh * 0.44) / ph
+        return (max(0.0, min(1.0, cx_norm)), max(0.0, min(1.0, cy_norm)))
+    except Exception:
+        return None
+
+
 def crop_slot_photo_image(
     photo_path: Path,
     target_px: int,
     adjustment: dict[str, Any] | None = None,
 ) -> Image.Image:
-    """Apply EXIF orientation and smart center-square crop (with optional pan/zoom)."""
+    """Apply EXIF orientation and smart face-aware center-square crop (with optional pan/zoom)."""
     adj = adjustment or {}
     zoom = max(1.0, float(adj.get("zoom", 1.0)))
+    has_manual_offset = ("offset_x" in adj) or ("offset_y" in adj)
     offset_x = float(adj.get("offset_x", 0.0))
     offset_y = float(adj.get("offset_y", 0.0))
 
@@ -189,8 +229,18 @@ def crop_slot_photo_image(
 
         max_dx = max(0.0, (w - crop_side) / 2.0)
         max_dy = max(0.0, (h - crop_side) / 2.0)
-        cx = (w / 2.0) + max(-1.0, min(1.0, offset_x)) * max_dx
-        cy = (h / 2.0) + max(-1.0, min(1.0, offset_y)) * max_dy
+
+        # Smart face-centered auto-crop for non-square photos when user hasn't set manual offsets
+        if (not has_manual_offset) and (max(w, h) / max(1, min(w, h)) > 1.08 or zoom > 1.0):
+            face_norm = detect_primary_face_center_norm(img)
+            if face_norm is not None:
+                cx = face_norm[0] * w
+                cy = face_norm[1] * h
+            else:
+                cx, cy = w / 2.0, h / 2.0
+        else:
+            cx = (w / 2.0) + max(-1.0, min(1.0, offset_x)) * max_dx
+            cy = (h / 2.0) + max(-1.0, min(1.0, offset_y)) * max_dy
 
         left = int(round(max(0.0, min(w - crop_side, cx - crop_side / 2.0))))
         top = int(round(max(0.0, min(h - crop_side, cy - crop_side / 2.0))))
@@ -601,10 +651,30 @@ def export_optional_dxf_eps(
         extras.append(out_eps.name)
     if export_dxf:
         try:
-            import ezdxf  # type: ignore  # noqa: F401
-            print(f"[INFO] ezdxf available; DXF hook ready for {cutline_svg_path.name}")
+            import ezdxf  # type: ignore
+            from render_scene import sample_svg_path_points
+
+            tree = etree.parse(str(cutline_svg_path))
+            root = tree.getroot()
+            vb = (root.get("viewBox") or "").split()
+            h_mm = float(vb[3]) if len(vb) == 4 else float((root.get("height") or "0").replace("mm", ""))
+            doc = ezdxf.new("R2010")
+            doc.units = ezdxf.units.MM
+            msp = doc.modelspace()
+            if "CUTLINE" not in doc.layers:
+                doc.layers.add("CUTLINE", color=6)  # ACI 6 = Magenta
+            for p_elem in root.xpath(".//*[local-name()='path']"):
+                d_str = p_elem.get("d") or ""
+                for poly in sample_svg_path_points(d_str, curve_steps=20):
+                    if len(poly) >= 3:
+                        pts_cad = [(float(pt[0]), float(h_mm - pt[1])) for pt in poly]
+                        msp.add_lwpolyline(pts_cad, close=True, dxfattribs={"layer": "CUTLINE", "color": 6})
+            out_dxf = cutline_svg_path.with_suffix(".dxf")
+            doc.saveas(str(out_dxf))
+            extras.append(out_dxf.name)
+            print(f"[DONE] Exported 1:1 mm DXF cutline -> {out_dxf.name}")
         except ImportError:
-            print("[INFO] --export-dxf skipped (ezdxf not installed in Python 3.14 env).")
+            print("[INFO] --export-dxf skipped (ezdxf not installed in Python env).")
     return extras
 
 

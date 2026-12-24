@@ -1,0 +1,160 @@
+{
+  "set_id": "YS-06",
+  "set_name": "森系画板动物派对",
+  "delivery_mode": "A_FIXED_PRINT_PACK_ONLY",
+  "sku_mode": "fixed_set",
+  "has_photo_slots": false,
+  "has_dynamic_text": false,
+  "dpi": 100,
+  "bleed_mm": 10.0,
+  "color_mode": "RGB",
+  "alpha_policy": "opaque_rgb",
+  "typography": {
+    "nickname_font_file": "DynaPuff-Bold.ttf",
+    "nickname_font_family": "YS06DynaPuffFont",
+    "fallback_font_stack": "'ResourceHanRoundedCN-Bold', 'Microsoft YaHei', sans-serif",
+    "default_nickname": "",
+    "default_subtitle": "",
+    "base_font_size_mm": 52.8,
+    "max_chars_before_shrink": 4
+  },
+  "pieces": {
+    "main_clipboard": {
+      "label": "写字夹板主背景板（HAPPY BIRTHDAY）",
+      "template_file": "ys06_main_clipboard_template.svg",
+      "trim_width_mm": 1150.0,
+      "trim_height_mm": 2050.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 1170.0,
+      "canvas_height_mm": 2070.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 6.0,
+      "artwork_placed_mm": [
+        1055.46,
+        2022.0
+      ],
+      "cutline_outer_bbox_mm": [
+        1058.2,
+        2021.0
+      ],
+      "photo_slots": []
+    },
+    "standee_left_tree": {
+      "label": "左侧深绿波浪松树立牌",
+      "template_file": "ys06_standee_left_tree_template.svg",
+      "trim_width_mm": 1120.0,
+      "trim_height_mm": 1500.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 1140.0,
+      "canvas_height_mm": 1520.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 6.0,
+      "artwork_placed_mm": [
+        1064.11,
+        1472.0
+      ],
+      "cutline_outer_bbox_mm": [
+        1065.8,
+        1472.5
+      ],
+      "photo_slots": []
+    },
+    "standee_animal_trio": {
+      "label": "小羊小熊小兔三宝合影立牌",
+      "template_file": "ys06_standee_animal_trio_template.svg",
+      "trim_width_mm": 1180.0,
+      "trim_height_mm": 1120.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 1200.0,
+      "canvas_height_mm": 1140.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 6.0,
+      "artwork_placed_mm": [
+        1139.95,
+        1092.0
+      ],
+      "cutline_outer_bbox_mm": [
+        1142.3,
+        1091.0
+      ],
+      "photo_slots": []
+    },
+    "standee_right_arch_lion": {
+      "label": "右侧小黄狮弧形立牌",
+      "template_file": "ys06_standee_right_arch_lion_template.svg",
+      "trim_width_mm": 760.0,
+      "trim_height_mm": 1260.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 780.0,
+      "canvas_height_mm": 1280.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 6.0,
+      "artwork_placed_mm": [
+        637.4,
+        1232.0
+      ],
+      "cutline_outer_bbox_mm": [
+        639.8,
+        1236.4
+      ],
+      "photo_slots": []
+    },
+    "standee_right_tree": {
+      "label": "右侧浅绿波浪小松树立牌",
+      "template_file": "ys06_standee_right_tree_template.svg",
+      "trim_width_mm": 720.0,
+      "trim_height_mm": 860.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 740.0,
+      "canvas_height_mm": 880.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 6.0,
+      "artwork_placed_mm": [
+        683.16,
+        832.0
+      ],
+      "cutline_outer_bbox_mm": [
+        686.1,
+        835.0
+      ],
+      "photo_slots": []
+    }
+  },
+  "showcase": {
+    "width_px": 1080,
+    "height_px": 1440,
+    "aspect_ratio": "3:4",
+    "background_hex": "#F7F4EC"
+  },
+  "delivery_security": {
+    "forbidden_extensions": [
+      ".fig",
+      ".json",
+      ".ttf",
+      ".otf",
+      ".woff",
+      ".woff2",
+      ".py",
+      ".md"
+    ],
+    "forbidden_name_fragments": [
+      "00_raw_ingest",
+      "01_ref",
+      "02_master",
+      "artwork",
+      "defaults",
+      "input_photos",
+      "manifest",
+      "master",
+      "order.json",
+      "qa_visual",
+      "raw",
+      "template"
+    ]
+  }
+}

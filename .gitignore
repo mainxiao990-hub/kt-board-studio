@@ -5,6 +5,7 @@
 # ==============================================================================
 
 # 1. All SKU raw assets, references, masters, client orders, showcases, and delivery ZIPs
+inbox_refs/
 sets/*/00_raw_ingest/
 sets/*/01_ref/
 sets/*/02_master/
@@ -26,8 +27,10 @@ assets/icc/*.icm
 assets/watermark_logo/*.png
 assets/watermark_logo/*.jpg
 
-# 4. Optional local CLI executables / tools
+# 4. Optional local CLI executables / tools / local ONNX models
 tools/
+assets/models/*.onnx
+*.onnx
 
 # 5. Python bytecode, caches, virtualenvs, and OS junk
 __pycache__/
