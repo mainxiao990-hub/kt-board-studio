@@ -1,0 +1,148 @@
+{
+  "set_id": "YS-08",
+  "set_name": "红黑蝴蝶结小猫",
+  "delivery_mode": "A_FIXED_PRINT_PACK_ONLY",
+  "sku_mode": "fixed_set",
+  "has_photo_slots": false,
+  "has_dynamic_text": false,
+  "dpi": 100,
+  "bleed_mm": 10.0,
+  "color_mode": "RGB",
+  "alpha_policy": "opaque_rgb",
+  "typography": {
+    "nickname_font_file": "ResourceHanRoundedCN-Bold.ttf",
+    "nickname_font_family": "YS01CommercialFont",
+    "fallback_font_stack": "'Microsoft YaHei', sans-serif",
+    "default_nickname": "",
+    "default_subtitle": "",
+    "base_font_size_mm": 52.8,
+    "max_chars_before_shrink": 4
+  },
+  "pieces": {
+    "main_board": {
+      "label": "红黑波点蝴蝶结主背景板",
+      "short_label": "波点蝴蝶结主背景板",
+      "display_dim": "220×176cm",
+      "install_mode": "落地支架",
+      "template_file": "ys08_main_board_template.svg",
+      "trim_width_mm": 2200.0,
+      "trim_height_mm": 1760.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 2220.0,
+      "canvas_height_mm": 1780.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "rectangle",
+      "cut_offset_mm": 0.0,
+      "stand_note": "背面配 2 组落地加重铁艺支架/T型底座（支持按场地等比定制）",
+      "photo_slots": []
+    },
+    "standee_top_arch": {
+      "label": "顶部 Happy Birthday 蝴蝶结小猫破框异形牌",
+      "short_label": "顶部蝴蝶结小猫牌",
+      "display_dim": "106×96cm",
+      "install_mode": "泡沫双面胶",
+      "template_file": "ys08_standee_top_arch_template.svg",
+      "trim_width_mm": 1060.0,
+      "trim_height_mm": 960.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 1080.0,
+      "canvas_height_mm": 980.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 10.0,
+      "artwork_placed_mm": [
+        1020.0,
+        903.87
+      ],
+      "cutline_outer_bbox_mm": [
+        1034.3,
+        921.0
+      ],
+      "stand_note": "背面厚泡沫双面胶/纳米胶破框粘贴于主板顶边",
+      "photo_slots": []
+    },
+    "standee_lets_party": {
+      "label": "左侧 Let's party 连体异形字牌",
+      "short_label": "Let's party 字牌",
+      "display_dim": "72×56cm",
+      "install_mode": "泡沫双面胶",
+      "template_file": "ys08_standee_lets_party_template.svg",
+      "trim_width_mm": 720.0,
+      "trim_height_mm": 560.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 740.0,
+      "canvas_height_mm": 580.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 8.0,
+      "artwork_placed_mm": [
+        684.0,
+        509.73
+      ],
+      "cutline_outer_bbox_mm": [
+        696.8,
+        523.3
+      ],
+      "stand_note": "背面厚泡沫双面胶/纳米胶粘贴于主板左侧边",
+      "photo_slots": []
+    },
+    "standee_floor_kitty": {
+      "label": "头顶小熊红裙小猫前景落地立牌",
+      "short_label": "头顶小熊红裙小猫",
+      "display_dim": "72×104cm",
+      "install_mode": "三角支架",
+      "template_file": "ys08_standee_floor_kitty_template.svg",
+      "trim_width_mm": 720.0,
+      "trim_height_mm": 1040.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 740.0,
+      "canvas_height_mm": 1060.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 8.0,
+      "artwork_placed_mm": [
+        676.58,
+        1004.0
+      ],
+      "cutline_outer_bbox_mm": [
+        690.7,
+        1015.9
+      ],
+      "stand_note": "背面配双槽落地 KT 板三角支架",
+      "photo_slots": []
+    }
+  },
+  "showcase": {
+    "width_px": 1080,
+    "height_px": 1440,
+    "aspect_ratio": "3:4",
+    "background_hex": "#F9F2EC",
+    "hide_fixed_dimensions": true
+  },
+  "delivery_security": {
+    "forbidden_extensions": [
+      ".fig",
+      ".json",
+      ".ttf",
+      ".otf",
+      ".woff",
+      ".woff2",
+      ".py",
+      ".md"
+    ],
+    "forbidden_name_fragments": [
+      "00_raw_ingest",
+      "01_ref",
+      "02_master",
+      "artwork",
+      "defaults",
+      "input_photos",
+      "manifest",
+      "master",
+      "order.json",
+      "qa_visual",
+      "raw",
+      "template"
+    ]
+  }
+}

@@ -1,0 +1,131 @@
+{
+  "set_id": "YS-09",
+  "set_name": "繁花福禄六十寿宴",
+  "delivery_mode": "A_FIXED_PRINT_PACK_ONLY",
+  "sku_mode": "fixed_set",
+  "has_photo_slots": false,
+  "has_dynamic_text": false,
+  "dpi": 100,
+  "bleed_mm": 10.0,
+  "color_mode": "RGB",
+  "alpha_policy": "opaque_rgb",
+  "typography": {
+    "nickname_font_file": "ResourceHanRoundedCN-Bold.ttf",
+    "nickname_font_family": "YS01CommercialFont",
+    "fallback_font_stack": "'Microsoft YaHei', sans-serif",
+    "default_nickname": "",
+    "default_subtitle": "",
+    "base_font_size_mm": 52.8,
+    "max_chars_before_shrink": 4
+  },
+  "pieces": {
+    "main_board": {
+      "label": "繁花福禄六十寿宴破框主背景板",
+      "short_label": "繁花六十寿宴主背景板",
+      "display_dim": "166×210cm",
+      "install_mode": "落地支架",
+      "template_file": "ys09_main_board_template.svg",
+      "trim_width_mm": 1660.0,
+      "trim_height_mm": 2100.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 1680.0,
+      "canvas_height_mm": 2120.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 6.0,
+      "artwork_placed_mm": [
+        1632.0,
+        2057.13
+      ],
+      "cutline_outer_bbox_mm": [
+        1640.1,
+        2064.1
+      ],
+      "stand_note": "背面配 2 组落地加重铁艺支架/T型底座（支持成交后按场地等比定制尺寸）",
+      "photo_slots": []
+    },
+    "standee_gourd": {
+      "label": "国潮金葫芦福字异形立牌",
+      "short_label": "国潮金葫芦福字立牌",
+      "display_dim": "85×120cm",
+      "install_mode": "三角支架",
+      "template_file": "ys09_standee_gourd_template.svg",
+      "trim_width_mm": 850.0,
+      "trim_height_mm": 1200.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 870.0,
+      "canvas_height_mm": 1220.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 6.0,
+      "artwork_placed_mm": [
+        755.68,
+        1172.0
+      ],
+      "cutline_outer_bbox_mm": [
+        765.3,
+        1181.2
+      ],
+      "stand_note": "背面配双槽落地 KT 板三角支架",
+      "photo_slots": []
+    },
+    "standee_ruyi_floral": {
+      "label": "如意祥云繁花地置异形牌",
+      "short_label": "如意祥云繁花地置牌",
+      "display_dim": "105×75cm",
+      "install_mode": "三角支架",
+      "template_file": "ys09_standee_ruyi_floral_template.svg",
+      "trim_width_mm": 1050.0,
+      "trim_height_mm": 750.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 1070.0,
+      "canvas_height_mm": 770.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 6.0,
+      "artwork_placed_mm": [
+        1022.0,
+        658.16
+      ],
+      "cutline_outer_bbox_mm": [
+        1031.6,
+        666.4
+      ],
+      "stand_note": "背面配双组 KT 板矮三角支架（稳固地置，画面内部不掏空）",
+      "photo_slots": []
+    }
+  },
+  "showcase": {
+    "width_px": 1080,
+    "height_px": 1440,
+    "aspect_ratio": "3:4",
+    "background_hex": "#F9F2EC",
+    "hide_fixed_dimensions": true
+  },
+  "delivery_security": {
+    "forbidden_extensions": [
+      ".fig",
+      ".json",
+      ".ttf",
+      ".otf",
+      ".woff",
+      ".woff2",
+      ".py",
+      ".md"
+    ],
+    "forbidden_name_fragments": [
+      "00_raw_ingest",
+      "01_ref",
+      "02_master",
+      "artwork",
+      "defaults",
+      "input_photos",
+      "manifest",
+      "master",
+      "order.json",
+      "qa_visual",
+      "raw",
+      "template"
+    ]
+  }
+}

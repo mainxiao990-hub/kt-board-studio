@@ -697,6 +697,7 @@ def build_xhs_showcase_html(
     main_short = str(main_cfg.get("short_label") or main_cfg.get("label") or "主背景板").split("（")[0].strip()
     main_dim_disp = str(main_cfg.get("display_dim") or main_cm)
     main_install = str(main_cfg.get("install_mode") or "").strip()
+    hide_fixed_dims = bool((defaults.get("showcase") or {}).get("hide_fixed_dimensions", False))
 
     if is_single_piece:
         sub_desc = (
@@ -704,6 +705,8 @@ def build_xhs_showcase_html(
             if sku_mode == "photo_custom"
             else f"单板成品（净尺寸 {main_dim_disp}，不含出血）· 标配 1:1 矢量刀线（兼容CDR）"
         )
+    elif hide_fixed_dims:
+        sub_desc = f"全套 {len(piece_keys)} 块 KT 板独立拆件总览 · 尺寸成交后按场地等比定制 · 标配 1:1 矢量刀线"
     elif has_install_specs:
         sub_desc = f"全套 {len(piece_keys)} 块 KT 板净尺寸拆件总览（标注均为净尺寸，不含单边 {bleed_mm}mm 出血）"
     else:
@@ -726,7 +729,13 @@ def build_xhs_showcase_html(
         s_name = str(scfg.get("short_label") or scfg["label"]).split("（")[0].strip()
         s_inst = str(scfg.get("install_mode") or "").strip()
         rel_h = max(155, min(285 if has_install_specs else 310, int(round(float(scfg["trim_height_mm"]) * (0.26 if has_install_specs else 0.29)))))
-        if s_inst:
+        if s_inst and hide_fixed_dims:
+            cap_inner = (
+                f"<div class='cap-line1'>{html.escape(s_name)}</div>"
+                f"<div class='cap-line2'>{html.escape(s_inst)} · 1:1 异形刀线</div>"
+            )
+            cap_cls = "standee-cap-2line"
+        elif s_inst:
             cap_inner = (
                 f"<div class='cap-line1'>{html.escape(s_name)}</div>"
                 f"<div class='cap-line2'>{html.escape(s_cm)} · {html.escape(s_inst)}</div>"
@@ -751,20 +760,30 @@ def build_xhs_showcase_html(
     set_name = html.escape(str(catalog_item.get("title") or defaults["set_name"]))
     total_cnt = len(piece_keys)
     title_text = f"{set_name}" if is_single_piece else f"{set_name} {total_cnt}件套"
-    main_cap_html = (
-        f"<div class='main-spec-pill'><span class='ms-name'>{html.escape(main_short)}</span>"
-        f"<span class='ms-sep'>·</span><span class='ms-dim'>{html.escape(main_dim_disp)}（净尺寸）</span>"
-        f"<span class='ms-sep'>｜</span><span class='ms-inst'>{html.escape(main_install)}</span></div>"
-        if main_install
-        else ""
-    )
+    if main_install and hide_fixed_dims:
+        main_cap_html = (
+            f"<div class='main-spec-pill'><span class='ms-name'>{html.escape(main_short)}</span>"
+            f"<span class='ms-sep'>｜</span><span class='ms-inst'>{html.escape(main_install)} · 按场地定制尺寸</span></div>"
+        )
+    elif main_install:
+        main_cap_html = (
+            f"<div class='main-spec-pill'><span class='ms-name'>{html.escape(main_short)}</span>"
+            f"<span class='ms-sep'>·</span><span class='ms-dim'>{html.escape(main_dim_disp)}（净尺寸）</span>"
+            f"<span class='ms-sep'>｜</span><span class='ms-inst'>{html.escape(main_install)}</span></div>"
+        )
+    else:
+        main_cap_html = ""
     footer_left_text = (
         f"落地主背景板 {main_dim_disp}（标准矩形裁切）"
         if is_single_piece
         else (
-            f"净尺寸总览：主板 {main_dim_disp} + {len(side_keys)} 件异形立牌/圆牌（不含出血）"
-            if has_install_specs
-            else f"主背景板 {main_cm} + {len(side_keys)}件异形立牌"
+            f"全套 {total_cnt} 块 KT 板独立成品稿 · 尺寸成交后按场地等比定制"
+            if hide_fixed_dims
+            else (
+                f"净尺寸总览：主板 {main_dim_disp} + {len(side_keys)} 件异形立牌/圆牌（不含出血）"
+                if has_install_specs
+                else f"主背景板 {main_cm} + {len(side_keys)}件异形立牌"
+            )
         )
     )
     standees_block_html = (
