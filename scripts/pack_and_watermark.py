@@ -652,7 +652,35 @@ def build_xhs_showcase_html(
 </html>
 """
 
-    # Generic gallery layout for multi-piece sets (e.g. YS-02 fixed set, YS-03 toast & jam 4-piece photo custom)
+    # Generic gallery layout for multi-piece sets (e.g. YS-02, YS-03, YS-05, YS-06, YS-07)
+    # Link automatically with config/menu_catalog.json for unified title / category / pricing metadata
+    project_root = get_project_root()
+    catalog_path = project_root / "config" / "menu_catalog.json"
+    catalog_item: dict[str, Any] = {}
+    if catalog_path.exists():
+        try:
+            cat_data = load_json(catalog_path)
+            for it in cat_data.get("items") or []:
+                if str(it.get("set_id", "")).upper() == str(defaults["set_id"]).upper():
+                    catalog_item = it
+                    break
+        except Exception:
+            catalog_item = {}
+
+    # Embed SIL OFL sans-serif Chinese font (NotoSansSC-Bold.ttf) for razor-crisp labels
+    sans_font_css = ""
+    sans_family = "'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif"
+    for cand_f in ("NotoSansSC-Bold.ttf", "ResourceHanRoundedCN-Bold.ttf"):
+        fp = project_root / "assets" / "fonts" / cand_f
+        if fp.exists():
+            b64_f = base64.b64encode(fp.read_bytes()).decode("ascii")
+            sans_font_css = (
+                f"@font-face {{ font-family: 'XhsSpecSans'; src: url('data:font/ttf;base64,{b64_f}') format('truetype'); "
+                f"font-weight: 400 900; font-style: normal; }}\n"
+            )
+            sans_family = "'XhsSpecSans', 'Microsoft YaHei', 'PingFang SC', sans-serif"
+            break
+
     side_keys = [k for k in piece_keys if k != primary_key]
     main_png = output_dir / f"{prefix}_{primary_key}_print.png"
     main_cut_svg = output_dir / f"{prefix}_{primary_key}_cutline.svg"
@@ -664,12 +692,20 @@ def build_xhs_showcase_html(
     is_rect_main = main_cfg.get("cutline_type") == "rectangle"
     total_slots = get_total_photo_slots(defaults)
     sku_mode = get_sku_mode(defaults)
+    has_install_specs = any(bool(pc.get("install_mode")) for pc in defaults["pieces"].values())
+
+    main_short = str(main_cfg.get("short_label") or main_cfg.get("label") or "主背景板").split("（")[0].strip()
+    main_dim_disp = str(main_cfg.get("display_dim") or main_cm)
+    main_install = str(main_cfg.get("install_mode") or "").strip()
+
     if is_single_piece:
         sub_desc = (
-            f"照片定制单板（{main_cm}）：含 {total_slots} 个圆形照片位 + 动态改字 · 标配 1:1 矢量刀线"
+            f"照片定制单板（净尺寸 {main_dim_disp}，不含出血）：含 {total_slots} 个圆形照片位 + 动态改字"
             if sku_mode == "photo_custom"
-            else f"单板成品（{main_cm}）· 标配 1:1 矢量刀线（兼容CDR）"
+            else f"单板成品（净尺寸 {main_dim_disp}，不含出血）· 标配 1:1 矢量刀线（兼容CDR）"
         )
+    elif has_install_specs:
+        sub_desc = f"全套 {len(piece_keys)} 块 KT 板净尺寸拆件总览（标注均为净尺寸，不含单边 {bleed_mm}mm 出血）"
     else:
         sub_desc = (
             f"照片定制 {len(piece_keys)}件套：含 {total_slots} 个圆形照片槽 + 定制文字 · 标配 1:1 矢量刀线"
@@ -678,6 +714,7 @@ def build_xhs_showcase_html(
         )
 
     standees_html = []
+    compact_row = len(side_keys) >= 4
     for idx, skey in enumerate(side_keys, start=1):
         s_png = output_dir / f"{prefix}_{skey}_print.png"
         s_svg = output_dir / f"{prefix}_{skey}_cutline.svg"
@@ -685,8 +722,19 @@ def build_xhs_showcase_html(
         svb_parts = svb.split()
         suri = image_to_resized_data_uri(s_png, 700)
         scfg = defaults["pieces"][skey]
-        s_cm = f"{int(scfg['trim_width_mm']//10)}×{int(scfg['trim_height_mm']//10)}cm"
-        rel_h = max(165, min(310, int(round(float(scfg["trim_height_mm"]) * 0.29))))
+        s_cm = str(scfg.get("display_dim") or f"{int(scfg['trim_width_mm']//10)}×{int(scfg['trim_height_mm']//10)}cm")
+        s_name = str(scfg.get("short_label") or scfg["label"]).split("（")[0].strip()
+        s_inst = str(scfg.get("install_mode") or "").strip()
+        rel_h = max(155, min(285 if has_install_specs else 310, int(round(float(scfg["trim_height_mm"]) * (0.26 if has_install_specs else 0.29)))))
+        if s_inst:
+            cap_inner = (
+                f"<div class='cap-line1'>{html.escape(s_name)}</div>"
+                f"<div class='cap-line2'>{html.escape(s_cm)} · {html.escape(s_inst)}</div>"
+            )
+            cap_cls = "standee-cap-2line"
+        else:
+            cap_inner = f"{html.escape(scfg['label'])} · {html.escape(s_cm)}"
+            cap_cls = "standee-cap"
         standees_html.append(
             f"<div class='standee-item'>"
             f"  <div class='standee-svg-wrap' style='height:{rel_h}px;'>"
@@ -696,17 +744,28 @@ def build_xhs_showcase_html(
             f"      <path d='{sd}' fill='none' stroke='#FFFFFF' stroke-width='6'/>"
             f"    </svg>"
             f"  </div>"
-            f"  <div class='standee-cap'>{html.escape(scfg['label'])} · {s_cm}</div>"
+            f"  <div class='{cap_cls}'>{cap_inner}</div>"
             f"</div>"
         )
 
-    set_name = html.escape(str(defaults["set_name"]))
+    set_name = html.escape(str(catalog_item.get("title") or defaults["set_name"]))
     total_cnt = len(piece_keys)
     title_text = f"{set_name}" if is_single_piece else f"{set_name} {total_cnt}件套"
+    main_cap_html = (
+        f"<div class='main-spec-pill'><span class='ms-name'>{html.escape(main_short)}</span>"
+        f"<span class='ms-sep'>·</span><span class='ms-dim'>{html.escape(main_dim_disp)}（净尺寸）</span>"
+        f"<span class='ms-sep'>｜</span><span class='ms-inst'>{html.escape(main_install)}</span></div>"
+        if main_install
+        else ""
+    )
     footer_left_text = (
-        f"落地主背景板 {main_cm}（标准矩形裁切）"
+        f"落地主背景板 {main_dim_disp}（标准矩形裁切）"
         if is_single_piece
-        else f"主背景板 {main_cm} + {len(side_keys)}件异形立牌"
+        else (
+            f"净尺寸总览：主板 {main_dim_disp} + {len(side_keys)} 件异形立牌/圆牌（不含出血）"
+            if has_install_specs
+            else f"主背景板 {main_cm} + {len(side_keys)}件异形立牌"
+        )
     )
     standees_block_html = (
         ""
@@ -718,15 +777,17 @@ def build_xhs_showcase_html(
         main_poster_w = "650px"
     else:
         base_w = 470 if is_rect_main else 540
+        max_h_cap = 550.0 if has_install_specs else 610.0
         main_aspect = float(main_cfg["canvas_width_mm"]) / max(1.0, float(main_cfg["canvas_height_mm"]))
-        # Prevent tall narrow boards (like YS-06 clipboard) from pushing standees & footer off the 1440px canvas
-        capped_w = min(base_w, int(round(610.0 * main_aspect)))
-        main_poster_w = f"{max(280, capped_w)}px"
+        capped_w = min(base_w, int(round(max_h_cap * main_aspect)))
+        main_poster_w = f"{max(240, capped_w)}px"
+    row_gap_px = "10px" if compact_row else "14px"
     return f"""<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <style>
+  {sans_font_css}
   * {{ box-sizing: border-box; }}
   html, body {{
     margin: 0;
@@ -735,14 +796,14 @@ def build_xhs_showcase_html(
     height: {h_px}px;
     overflow: hidden;
     background: radial-gradient(circle at 50% 24%, #FFFDF9 0%, #F9F2EC 70%, #F1E5DC 100%);
-    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+    font-family: {sans_family};
     position: relative;
   }}
   .frame {{
     position: relative;
     width: 100%;
     height: 100%;
-    padding: 56px 42px 46px 42px;
+    padding: 50px 36px 42px 36px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -759,37 +820,61 @@ def build_xhs_showcase_html(
     font-weight: 700;
     letter-spacing: 2px;
   }}
-  .title {{ margin: 14px 0 6px 0; font-size: 38px; font-weight: 800; color: #7C241B; letter-spacing: 2px; }}
-  .subtitle {{ font-size: 20px; color: #8D5B54; letter-spacing: 1px; }}
+  .title {{ margin: 12px 0 6px 0; font-size: 38px; font-weight: 800; color: #7C241B; letter-spacing: 2px; }}
+  .subtitle {{ font-size: 19px; color: #8D5B54; letter-spacing: 0.8px; }}
   .stage-fixed {{
     flex: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 18px;
-    padding: 12px 0;
+    gap: 14px;
+    padding: 8px 0;
+  }}
+  .main-block {{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
   }}
   .main-poster {{
     width: {main_poster_w};
-    filter: drop-shadow(0 18px 26px rgba(95, 42, 34, 0.22));
+    filter: drop-shadow(0 16px 24px rgba(95, 42, 34, 0.22));
     border-radius: 8px;
     overflow: hidden;
   }}
   .main-poster svg {{ display: block; width: 100%; height: auto; }}
+  .main-spec-pill {{
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 253, 249, 0.94);
+    border: 1.4px solid #EBC7C0;
+    border-radius: 999px;
+    padding: 6px 18px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #7C241B;
+    box-shadow: 0 4px 12px rgba(124, 36, 27, 0.08);
+    white-space: nowrap;
+  }}
+  .ms-dim {{ color: #B82E22; font-weight: 800; }}
+  .ms-sep {{ color: #D4A7A0; }}
+  .ms-inst {{ color: #6E4A44; font-weight: 600; }}
   .standees-row {{
     width: 100%;
     display: flex;
     align-items: flex-end;
     justify-content: space-evenly;
-    gap: 14px;
-    padding: 4px 8px 0 8px;
+    gap: {row_gap_px};
+    padding: 4px 4px 0 4px;
   }}
   .standee-item {{
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
+    min-width: 0;
   }}
   .standee-svg-wrap {{
     display: flex;
@@ -806,6 +891,28 @@ def build_xhs_showcase_html(
     border-radius: 999px;
     border: 1px solid #EED6D1;
     white-space: nowrap;
+  }}
+  .standee-cap-2line {{
+    background: rgba(255, 253, 249, 0.94);
+    border: 1.2px solid #ECD0CA;
+    border-radius: 14px;
+    padding: 6px 12px;
+    text-align: center;
+    box-shadow: 0 4px 10px rgba(124, 36, 27, 0.07);
+    white-space: nowrap;
+  }}
+  .cap-line1 {{
+    font-size: 14.5px;
+    font-weight: 800;
+    color: #7C241B;
+    line-height: 1.3;
+  }}
+  .cap-line2 {{
+    font-size: 13px;
+    font-weight: 600;
+    color: #A63B2F;
+    line-height: 1.35;
+    margin-top: 2px;
   }}
   .footer-card {{
     background: rgba(255, 253, 248, 0.92);
@@ -838,12 +945,15 @@ def build_xhs_showcase_html(
     </div>
 
     <div class="stage-fixed">
-      <div class="main-poster">
-        <svg viewBox="{main_vb}" xmlns="http://www.w3.org/2000/svg">
-          <defs><clipPath id="xhs_clip_main_fixed"><path d="{main_d}"/></clipPath></defs>
-          <image href="{main_uri}" x="0" y="0" width="{main_vb_parts[2]}" height="{main_vb_parts[3]}" clip-path="url(#xhs_clip_main_fixed)"/>
-          {main_stroke_svg}
-        </svg>
+      <div class="main-block">
+        <div class="main-poster">
+          <svg viewBox="{main_vb}" xmlns="http://www.w3.org/2000/svg">
+            <defs><clipPath id="xhs_clip_main_fixed"><path d="{main_d}"/></clipPath></defs>
+            <image href="{main_uri}" x="0" y="0" width="{main_vb_parts[2]}" height="{main_vb_parts[3]}" clip-path="url(#xhs_clip_main_fixed)"/>
+            {main_stroke_svg}
+          </svg>
+        </div>
+        {main_cap_html}
       </div>
       {standees_block_html}
     </div>

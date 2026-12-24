@@ -21,6 +21,9 @@
   "pieces": {
     "main_board": {
       "label": "新年快乐主背景板（矩形裁切）",
+      "short_label": "新年快乐主背景板",
+      "display_dim": "86×210cm",
+      "install_mode": "落地支架",
       "template_file": "ys07_main_board_template.svg",
       "trim_width_mm": 860.0,
       "trim_height_mm": 2100.0,
@@ -35,6 +38,9 @@
     },
     "standee_lantern_pillar": {
       "label": "五层橙红灯笼柱立牌（羊年大吉）",
+      "short_label": "五层灯笼柱立牌",
+      "display_dim": "78×168cm",
+      "install_mode": "三角支架",
       "template_file": "ys07_standee_lantern_pillar_template.svg",
       "trim_width_mm": 780.0,
       "trim_height_mm": 1680.0,
@@ -57,6 +63,9 @@
     },
     "standee_fu_kids": {
       "label": "菱形福字萌娃立牌",
+      "short_label": "菱形福字萌娃立牌",
+      "display_dim": "108×108cm",
+      "install_mode": "三角支架",
       "template_file": "ys07_standee_fu_kids_template.svg",
       "trim_width_mm": 1080.0,
       "trim_height_mm": 1080.0,
@@ -79,6 +88,9 @@
     },
     "standee_plaque_koi": {
       "label": "锦鲤圆形挂牌",
+      "short_label": "锦鲤圆牌",
+      "display_dim": "Ø60cm",
+      "install_mode": "泡沫双面胶",
       "template_file": "ys07_standee_plaque_koi_template.svg",
       "trim_width_mm": 600.0,
       "trim_height_mm": 600.0,
@@ -101,6 +113,9 @@
     },
     "standee_plaque_persimmon": {
       "label": "柿柿如意圆形挂牌",
+      "short_label": "柿柿如意圆牌",
+      "display_dim": "Ø60cm",
+      "install_mode": "泡沫双面胶",
       "template_file": "ys07_standee_plaque_persimmon_template.svg",
       "trim_width_mm": 600.0,
       "trim_height_mm": 600.0,
@@ -121,6 +136,47 @@
       "stand_note": "背面配厚泡沫双面胶/纳米胶立体贴于主板右侧中段",
       "photo_slots": []
     }
+  },
+  "dimension_overlay": {
+    "wall_banner": "整体建议预留墙面：宽 2.3–2.5m × 高 ≥2.2m",
+    "wall_span_x_norm": [0.115, 0.905],
+    "wall_bar_y_norm": 0.145,
+    "footer_note": "交付内容：5 块 KT 板高清印刷稿 + 1:1 异形刀线（不含布帘、地垫、花艺、气球等实景道具）",
+    "callouts": [
+      {
+        "title": "新年快乐主背景板",
+        "dim": "86 × 210 cm",
+        "anchor_xy": [0.495, 0.240],
+        "elbow_xy": [0.495, 0.198],
+        "label_xy": [0.495, 0.198],
+        "align": "center"
+      },
+      {
+        "title": "五层灯笼柱立牌",
+        "dim": "78 × 168 cm",
+        "anchor_xy": [0.205, 0.356],
+        "elbow_xy": [0.205, 0.285],
+        "label_xy": [0.205, 0.285],
+        "align": "center"
+      },
+      {
+        "title": "锦鲤 / 柿柿如意圆牌",
+        "dim": "Ø 60 cm × 2",
+        "anchor_xy": [0.768, 0.278],
+        "extra_anchors": [[0.822, 0.486]],
+        "elbow_xy": [0.798, 0.214],
+        "label_xy": [0.798, 0.214],
+        "align": "center"
+      },
+      {
+        "title": "菱形福字萌娃立牌",
+        "dim": "108 × 108 cm",
+        "anchor_xy": [0.745, 0.870],
+        "elbow_xy": [0.745, 0.908],
+        "label_xy": [0.745, 0.908],
+        "align": "center"
+      }
+    ]
   },
   "showcase": {
     "width_px": 1080,
