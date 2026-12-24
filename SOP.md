@@ -35,15 +35,31 @@ python scripts/new_order.py --set YS-02 --order ORD_20261222_02 --run
 
 ---
 
-## 二、上新款式（以 `YS-03` 为例）
+## 二、上新款式（聊天框零干预全自动托管模式）
 
+> 完整规则见：[docs/REPLICATE_SKU_SOP.md](docs/REPLICATE_SKU_SOP.md)（底层工程细节参见 [docs/AUTO_ADD_SKU_SOP.md](docs/AUTO_ADD_SKU_SOP.md)）。
+
+### 1. 日常上新主流程（直接发图托管）
+1. **直接发参考图进聊天框**（1 张或多张）；系统自动归档至 `sets\YS-XX\00_raw_ingest\`（已被 `.gitignore` 忽略；若未传图会立即提醒重传，绝不猜图）。
+2. **全程零打扰自动完成**：
+   - 自动顺延 `YS-XX` 编号、拟定 4~8 字中文名并归类（`生日周岁 / 订婚迎宾 / 圣诞节 / 新春年会 / 长辈寿宴 / 主题派对`）；
+   - 自动判定模式并写入**正式阶梯价**（不标“示例价”）：
+     - `fixed_set`（0 照片 0 改字）→ **`¥39`**
+     - `text_custom`（0 照片仅改字）→ **`¥49`**
+     - `photo_custom`（1~6 张照片）→ **`¥59`**
+     - `photo_custom`（7 张及以上照片）→ **`¥68`**
+   - 自动按最稳路线重建 100 DPI 母版 + 1:1 矢量刀线 + 酒店实景图（额度暂满时自动降级 `render_scene.py` 先出 1:1 实景并标注「待补氛围大片」）+ 自我目检返工；
+   - 自动跑通 `TEST_001`（`--strict-commercial` `WARN=0, FAIL=0`）、更新 `config\menu_catalog.json`、重编本地 `menu_site\index.html` 并跑通 `python scripts/verify_all.py`。
+3. **停在终审门禁（严禁擅自上线）**：
+   - 全绿后仅呈交「终审验收单」（SKU 汇总表 + 实景/拆件/本地菜单链接 + `verify_all.py` 摘要），**绝不提前跑 `publish_menu.py` 或 `git push`**。
+   - 用户确认「通过 / 上线」后，再一键同步公网菜单并推送私有库。
+
+### 2. 手动命令行初始化参考（如需手工操作）
 ```powershell
 cd D:\Projects\kt-board-studio
-python scripts/new_set.py --set YS-03 --name "新款主题名称"
-# 将原料图放入 sets\YS-03\00_raw_ingest\ 后执行入库：
-python scripts/ingest_asset.py --sku YS-03
-# 验证新款测试单（照片定制款先放 12 张测试图至 03_orders\TEST_001\input_photos\）：
-python scripts/run_order.py --set YS-03 --order TEST_001
+python scripts/new_set.py --set YS-05 --name "新款主题名称"
+python scripts/ingest_asset.py --sku YS-05
+python scripts/run_order.py --set YS-05 --order TEST_001
 ```
 
 ---
