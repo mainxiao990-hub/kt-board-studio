@@ -1,0 +1,157 @@
+{
+  "set_id": "YS-07",
+  "set_name": "羊年大吉新春派对",
+  "delivery_mode": "A_FIXED_PRINT_PACK_ONLY",
+  "sku_mode": "fixed_set",
+  "has_photo_slots": false,
+  "has_dynamic_text": false,
+  "dpi": 100,
+  "bleed_mm": 10.0,
+  "color_mode": "RGB",
+  "alpha_policy": "opaque_rgb",
+  "typography": {
+    "nickname_font_file": "ResourceHanRoundedCN-Bold.ttf",
+    "nickname_font_family": "YS01CommercialFont",
+    "fallback_font_stack": "'Microsoft YaHei', sans-serif",
+    "default_nickname": "",
+    "default_subtitle": "",
+    "base_font_size_mm": 52.8,
+    "max_chars_before_shrink": 4
+  },
+  "pieces": {
+    "main_board": {
+      "label": "新年快乐主背景板（矩形裁切）",
+      "template_file": "ys07_main_board_template.svg",
+      "trim_width_mm": 860.0,
+      "trim_height_mm": 2100.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 880.0,
+      "canvas_height_mm": 2120.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "rectangle",
+      "cut_offset_mm": 0.0,
+      "stand_note": "背面配 2 组落地加重铁艺支架/T型 KT 板底座",
+      "photo_slots": []
+    },
+    "standee_lantern_pillar": {
+      "label": "五层橙红灯笼柱立牌（羊年大吉）",
+      "template_file": "ys07_standee_lantern_pillar_template.svg",
+      "trim_width_mm": 780.0,
+      "trim_height_mm": 1680.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 800.0,
+      "canvas_height_mm": 1700.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 6.0,
+      "artwork_placed_mm": [
+        736.51,
+        1652.0
+      ],
+      "cutline_outer_bbox_mm": [
+        745.4,
+        1659.9
+      ],
+      "stand_note": "背面配双槽落地 KT 板三角支架（宽底座防倾倒）",
+      "photo_slots": []
+    },
+    "standee_fu_kids": {
+      "label": "菱形福字萌娃立牌",
+      "template_file": "ys07_standee_fu_kids_template.svg",
+      "trim_width_mm": 1080.0,
+      "trim_height_mm": 1080.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 1100.0,
+      "canvas_height_mm": 1100.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 6.0,
+      "artwork_placed_mm": [
+        1034.47,
+        1052.0
+      ],
+      "cutline_outer_bbox_mm": [
+        1040.3,
+        1061.6
+      ],
+      "stand_note": "背面配双槽落地 KT 板三角支架",
+      "photo_slots": []
+    },
+    "standee_plaque_koi": {
+      "label": "锦鲤圆形挂牌",
+      "template_file": "ys07_standee_plaque_koi_template.svg",
+      "trim_width_mm": 600.0,
+      "trim_height_mm": 600.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 620.0,
+      "canvas_height_mm": 620.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 4.0,
+      "artwork_placed_mm": [
+        580.0,
+        580.0
+      ],
+      "cutline_outer_bbox_mm": [
+        588.0,
+        588.0
+      ],
+      "stand_note": "背面配厚泡沫双面胶/纳米胶立体贴于主板右上角",
+      "photo_slots": []
+    },
+    "standee_plaque_persimmon": {
+      "label": "柿柿如意圆形挂牌",
+      "template_file": "ys07_standee_plaque_persimmon_template.svg",
+      "trim_width_mm": 600.0,
+      "trim_height_mm": 600.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 620.0,
+      "canvas_height_mm": 620.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 4.0,
+      "artwork_placed_mm": [
+        580.0,
+        580.0
+      ],
+      "cutline_outer_bbox_mm": [
+        588.0,
+        588.0
+      ],
+      "stand_note": "背面配厚泡沫双面胶/纳米胶立体贴于主板右侧中段",
+      "photo_slots": []
+    }
+  },
+  "showcase": {
+    "width_px": 1080,
+    "height_px": 1440,
+    "aspect_ratio": "3:4",
+    "background_hex": "#F9F2EC"
+  },
+  "delivery_security": {
+    "forbidden_extensions": [
+      ".fig",
+      ".json",
+      ".ttf",
+      ".otf",
+      ".woff",
+      ".woff2",
+      ".py",
+      ".md"
+    ],
+    "forbidden_name_fragments": [
+      "00_raw_ingest",
+      "01_ref",
+      "02_master",
+      "artwork",
+      "defaults",
+      "input_photos",
+      "manifest",
+      "master",
+      "order.json",
+      "qa_visual",
+      "raw",
+      "template"
+    ]
+  }
+}
