@@ -133,7 +133,7 @@ def create_order(args: argparse.Namespace) -> int:
         )
         return 2
 
-    if sku_mode == "photo_custom":
+    if sku_mode == "photo_custom" and total_slots > 0:
         if not args.photos_dir:
             print(
                 f"[ERROR] SKU '{set_id}' (mode=photo_custom, {total_slots} slots) requires --photos-dir.",

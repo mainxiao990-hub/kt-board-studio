@@ -1,0 +1,170 @@
+{
+  "set_id": "YS-14",
+  "set_name": "奶油红丝绒茉莉周岁",
+  "delivery_mode": "A_CUSTOM_PRINT_PACK_ONLY",
+  "sku_mode": "photo_custom",
+  "has_photo_slots": false,
+  "has_dynamic_text": false,
+  "dpi": 100,
+  "bleed_mm": 10.0,
+  "color_mode": "RGB",
+  "alpha_policy": "opaque_rgb",
+  "typography": {
+    "nickname_font_file": "LXGWWenKai-Bold.ttf",
+    "nickname_font_family": "YS14KaiFont",
+    "fallback_font_stack": "'ResourceHanRoundedCN-Bold', 'Microsoft YaHei', sans-serif",
+    "default_nickname": "茉莉",
+    "default_subtitle": "",
+    "base_font_size_mm": 64.0,
+    "max_chars_before_shrink": 4
+  },
+  "pieces": {
+    "main_board": {
+      "label": "左·奶油手绘涂鸦成长文字与 3 破框头像主板",
+      "short_label": "奶油成长涂鸦主板",
+      "display_dim": "136×200cm",
+      "install_mode": "落地支架",
+      "template_file": "ys14_main_board_template.svg",
+      "trim_width_mm": 1360.0,
+      "trim_height_mm": 2000.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 1380.0,
+      "canvas_height_mm": 2020.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 6.0,
+      "artwork_placed_mm": [
+        1304.95,
+        1972.0
+      ],
+      "cutline_outer_bbox_mm": [
+        1314.0,
+        1981.0
+      ],
+      "stand_note": "背面配落地加重支架/T型底座；正式接单支持替换 3 张宝宝破框头像、日期及岁数文字",
+      "photo_slots": []
+    },
+    "standee_right_oval": {
+      "label": "右·深红荷叶边椭圆立牌（-BABY- 茉莉1岁生日宴）",
+      "short_label": "深红荷叶边椭圆立牌",
+      "display_dim": "80×124cm",
+      "install_mode": "三角支架",
+      "template_file": "ys14_standee_right_oval_template.svg",
+      "trim_width_mm": 800.0,
+      "trim_height_mm": 1240.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 820.0,
+      "canvas_height_mm": 1260.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 7.0,
+      "artwork_placed_mm": [
+        770.0,
+        1209.15
+      ],
+      "cutline_outer_bbox_mm": [
+        782.1,
+        1221.4
+      ],
+      "stand_note": "背面配双槽落地 KT 板三角支架；正式接单支持替换宝宝姓名与岁数",
+      "photo_slots": []
+    },
+    "standee_sign_name": {
+      "label": "中·酒红手写体「茉莉」连体异形字牌",
+      "short_label": "手写「茉莉」字牌",
+      "display_dim": "56×30cm",
+      "install_mode": "泡沫双面胶",
+      "template_file": "ys14_standee_sign_name_template.svg",
+      "trim_width_mm": 560.0,
+      "trim_height_mm": 300.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 580.0,
+      "canvas_height_mm": 320.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 18.0,
+      "artwork_placed_mm": [
+        463.27,
+        244.0
+      ],
+      "cutline_outer_bbox_mm": [
+        496.2,
+        276.4
+      ],
+      "stand_note": "连体顺滑白边异形字牌（字内孔洞绝不掏空），背面用厚泡沫双面胶/别针固定于布幔",
+      "photo_slots": []
+    },
+    "standee_sign_welcome": {
+      "label": "中·酒红手写体「welcome」连体异形字牌",
+      "short_label": "手写「welcome」字牌",
+      "display_dim": "86×28cm",
+      "install_mode": "泡沫双面胶",
+      "template_file": "ys14_standee_sign_welcome_template.svg",
+      "trim_width_mm": 860.0,
+      "trim_height_mm": 280.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 880.0,
+      "canvas_height_mm": 300.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 15.0,
+      "artwork_placed_mm": [
+        810.0,
+        167.14
+      ],
+      "cutline_outer_bbox_mm": [
+        837.3,
+        194.3
+      ],
+      "stand_note": "连体顺滑白边异形字牌（字内孔洞绝不掏空），背面用厚泡沫双面胶/别针固定于布幔",
+      "photo_slots": []
+    }
+  },
+  "extra_guide_sections": [
+    {
+      "title": "三、定制说明与交付内容边界",
+      "bullets": [
+        "正式接单定制范围：本套支持按客户需求替换宝宝姓名（如「茉莉」及布幔姓名牌）、岁数（如 1 岁 / 百天 / 2 岁）、生日日期及左主板 3 张宝宝破框头像，成交后并可按实际宴会场地等比微调尺寸。",
+        "交付内容边界：本套电子设计稿交付【仅含 4 组 KT 板高清印刷稿 + 1:1 闭合矢量刀线】（左·奶油成长涂鸦 3 头像破框主板、右·深红荷叶边椭圆立牌、中·酒红手写「茉莉」连体字牌、中·酒红手写「welcome」连体字牌）。实景效果图中的奶油层叠布幔与小红球、心形气球、毛绒太阳与红格箱、鲜花、红丝绒圆球、红色小推车及圆形地垫均为现场氛围搭配参考，不含于本电子设计稿交付范围内。",
+        "工艺与布幔固定提示：全部 4 组板件均按外轮廓平滑闭合白边裁切（字内封闭孔洞与荷叶边绝不掏空）；两块手写连体字牌重量轻、挺括不易折断，背面用厚泡沫双面胶或曲别针/双面胶贴固定于奶油布幔即可。"
+      ]
+    }
+  ],
+  "showcase": {
+    "width_px": 1080,
+    "height_px": 1440,
+    "aspect_ratio": "3:4",
+    "background_hex": "#FAF3EC",
+    "hide_fixed_dimensions": true,
+    "dual_main_keys": [
+      "main_board",
+      "standee_right_oval"
+    ]
+  },
+  "delivery_security": {
+    "forbidden_extensions": [
+      ".fig",
+      ".json",
+      ".ttf",
+      ".otf",
+      ".woff",
+      ".woff2",
+      ".py",
+      ".md"
+    ],
+    "forbidden_name_fragments": [
+      "00_raw_ingest",
+      "01_ref",
+      "02_master",
+      "artwork",
+      "defaults",
+      "input_photos",
+      "manifest",
+      "master",
+      "order.json",
+      "qa_visual",
+      "raw",
+      "template"
+    ]
+  }
+}

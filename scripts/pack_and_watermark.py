@@ -119,8 +119,19 @@ def build_print_guide_text(
             "  3. 严禁印刀线：洋红色闭合轮廓仅用于 CNC / 巡边雕刻机裁切路径，【切勿将刀线层印刷到 KT 板画面上】。",
             "  4. 定位点说明：机器巡边定位点（Mark 点 / 靶标点）请由加工店根据自家裁切机型号（如经纬/爱科/瑞洲等）按常规自行添加。",
             f"  5. 材质建议：主背景板（{main_cm}）建议 5mm–8mm 高密度 KT 板或 5mm PVC 雪弗板，覆【哑光膜】防闪光灯反光；配加厚落地背板支架或背景架。其余 {side_count} 件异形立牌配对应尺寸立式背板支架或纳米无痕胶固定。",
+        ]
+    )
+    extra_secs = defaults.get("extra_guide_sections") or []
+    for sec in extra_secs:
+        lines.append("")
+        lines.append(str(sec.get("title") or "附加安装指引"))
+        for bullet in sec.get("bullets") or []:
+            lines.append(f"  - {bullet}")
+    copyright_num = "四" if extra_secs else "三"
+    lines.extend(
+        [
             "",
-            "三、版权与使用说明",
+            f"{copyright_num}、版权与使用说明",
             "  本成品包仅限本次个人活动自用印刷，禁止二次转售、拆解复刻、公开分享或用于其他商业用途。",
             "============================================================",
         ]
@@ -178,6 +189,13 @@ def build_print_guide_html(
             f"<td>{dpi} DPI</td>"
             "</tr>"
         )
+
+    extra_sections_html = []
+    for sec in defaults.get("extra_guide_sections") or []:
+        sec_title = html.escape(str(sec.get("title") or "附加安装指引"))
+        sec_items = "".join(f"<li>{html.escape(str(b))}</li>" for b in (sec.get("bullets") or []))
+        extra_sections_html.append(f"<h2>{sec_title}</h2><div class='box'><ul>{sec_items}</ul></div>")
+    extra_guide_block = "\n  ".join(extra_sections_html)
 
     return f"""<!doctype html>
 <html lang="zh-CN">
@@ -266,6 +284,8 @@ def build_print_guide_html(
     </ul>
     <div class="warn">重要提醒：洋红色刀线仅用于异形切割对位，请务必在打印前隐藏刀线层，切勿将刀线印刷到 KT 板成品表面！</div>
   </div>
+
+  {extra_guide_block}
 
   <div class="footer">
     本交付包为方式 A 定制印刷成品包，仅限本次个人周岁宴自用印刷，禁止转售、二次分发或商业传播。
@@ -681,7 +701,12 @@ def build_xhs_showcase_html(
             sans_family = "'XhsSpecSans', 'Microsoft YaHei', 'PingFang SC', sans-serif"
             break
 
-    side_keys = [k for k in piece_keys if k != primary_key]
+    dual_main_keys = [k for k in ((defaults.get("showcase") or {}).get("dual_main_keys") or []) if k in piece_keys]
+    if len(dual_main_keys) == 2:
+        side_keys = [k for k in piece_keys if k not in dual_main_keys]
+    else:
+        dual_main_keys = []
+        side_keys = [k for k in piece_keys if k != primary_key]
     main_png = output_dir / f"{prefix}_{primary_key}_print.png"
     main_cut_svg = output_dir / f"{prefix}_{primary_key}_cutline.svg"
     main_vb, main_d = extract_cutline_path_d(main_cut_svg)
@@ -717,6 +742,7 @@ def build_xhs_showcase_html(
         )
 
     standees_html = []
+    use_grid_standees = len(side_keys) >= 5
     compact_row = len(side_keys) >= 4
     for idx, skey in enumerate(side_keys, start=1):
         s_png = output_dir / f"{prefix}_{skey}_print.png"
@@ -728,7 +754,10 @@ def build_xhs_showcase_html(
         s_cm = str(scfg.get("display_dim") or f"{int(scfg['trim_width_mm']//10)}×{int(scfg['trim_height_mm']//10)}cm")
         s_name = str(scfg.get("short_label") or scfg["label"]).split("（")[0].strip()
         s_inst = str(scfg.get("install_mode") or "").strip()
-        rel_h = max(155, min(285 if has_install_specs else 310, int(round(float(scfg["trim_height_mm"]) * (0.26 if has_install_specs else 0.29)))))
+        if use_grid_standees:
+            rel_h = 152
+        else:
+            rel_h = max(155, min(285 if has_install_specs else 310, int(round(float(scfg["trim_height_mm"]) * (0.26 if has_install_specs else 0.29)))))
         if s_inst and hide_fixed_dims:
             cap_inner = (
                 f"<div class='cap-line1'>{html.escape(s_name)}</div>"
@@ -786,17 +815,61 @@ def build_xhs_showcase_html(
             )
         )
     )
+    standees_cls = "standees-grid" if use_grid_standees else "standees-row"
     standees_block_html = (
         ""
         if is_single_piece
-        else f'<div class="standees-row">{"".join(standees_html)}</div>'
+        else f'<div class="{standees_cls}">{"".join(standees_html)}</div>'
     )
     main_stroke_svg = "" if is_rect_main else f"<path d='{main_d}' fill='none' stroke='#FFFFFF' stroke-width='10'/>"
+
+    if len(dual_main_keys) == 2:
+        dm_cards = []
+        for dm_idx, dm_key in enumerate(dual_main_keys):
+            dm_cfg = defaults["pieces"][dm_key]
+            dm_png = output_dir / f"{prefix}_{dm_key}_print.png"
+            dm_svg = output_dir / f"{prefix}_{dm_key}_cutline.svg"
+            dm_vb, dm_d = extract_cutline_path_d(dm_svg)
+            dm_vbp = dm_vb.split()
+            dm_uri = image_to_resized_data_uri(dm_png, 900)
+            dm_short = str(dm_cfg.get("short_label") or dm_cfg["label"]).split("（")[0].strip()
+            dm_inst = str(dm_cfg.get("install_mode") or "落地支架").strip()
+            dm_stroke = "" if dm_cfg.get("cutline_type") == "rectangle" else f"<path d='{dm_d}' fill='none' stroke='#FFFFFF' stroke-width='8'/>"
+            dm_cap = (
+                f"<div class='standee-cap-2line'><div class='cap-line1'>{html.escape(dm_short)}</div>"
+                f"<div class='cap-line2'>{html.escape(dm_inst)} · 1:1 异形刀线</div></div>"
+            )
+            dm_cards.append(
+                f"<div class='dual-main-item'>"
+                f"  <div class='dual-main-svg-wrap'>"
+                f"    <svg viewBox='{dm_vb}' xmlns='http://www.w3.org/2000/svg'>"
+                f"      <defs><clipPath id='xhs_clip_dm{dm_idx}'><path d='{dm_d}'/></clipPath></defs>"
+                f"      <image href='{dm_uri}' x='0' y='0' width='{dm_vbp[2]}' height='{dm_vbp[3]}' clip-path='url(#xhs_clip_dm{dm_idx})'/>"
+                f"      {dm_stroke}"
+                f"    </svg>"
+                f"  </div>"
+                f"  {dm_cap}"
+                f"</div>"
+            )
+        top_main_stage_html = f"<div class='dual-mains-row'>{''.join(dm_cards)}</div>"
+    else:
+        top_main_stage_html = (
+            f"<div class='main-block'>"
+            f"  <div class='main-poster'>"
+            f"    <svg viewBox='{main_vb}' xmlns='http://www.w3.org/2000/svg'>"
+            f"      <defs><clipPath id='xhs_clip_main_fixed'><path d='{main_d}'/></clipPath></defs>"
+            f"      <image href='{main_uri}' x='0' y='0' width='{main_vb_parts[2]}' height='{main_vb_parts[3]}' clip-path='url(#xhs_clip_main_fixed)'/>"
+            f"      {main_stroke_svg}"
+            f"    </svg>"
+            f"  </div>"
+            f"  {main_cap_html}"
+            f"</div>"
+        )
     if is_single_piece:
         main_poster_w = "650px"
     else:
-        base_w = 470 if is_rect_main else 540
-        max_h_cap = 550.0 if has_install_specs else 610.0
+        base_w = 430 if use_grid_standees else (470 if is_rect_main else 540)
+        max_h_cap = 450.0 if use_grid_standees else (550.0 if has_install_specs else 610.0)
         main_aspect = float(main_cfg["canvas_width_mm"]) / max(1.0, float(main_cfg["canvas_height_mm"]))
         capped_w = min(base_w, int(round(max_h_cap * main_aspect)))
         main_poster_w = f"{max(240, capped_w)}px"
@@ -856,6 +929,35 @@ def build_xhs_showcase_html(
     align-items: center;
     gap: 10px;
   }}
+  .dual-mains-row {{
+    width: 100%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 24px;
+    padding: 0 8px;
+  }}
+  .dual-main-item {{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }}
+  .dual-main-svg-wrap {{
+    height: 455px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    filter: drop-shadow(0 16px 24px rgba(95, 42, 34, 0.22));
+  }}
+  .dual-main-svg-wrap svg {{
+    display: block;
+    max-height: 100%;
+    max-width: 470px;
+    width: auto;
+    height: 100%;
+  }}
   .main-poster {{
     width: {main_poster_w};
     filter: drop-shadow(0 16px 24px rgba(95, 42, 34, 0.22));
@@ -887,6 +989,15 @@ def build_xhs_showcase_html(
     justify-content: space-evenly;
     gap: {row_gap_px};
     padding: 4px 4px 0 4px;
+  }}
+  .standees-grid {{
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px 14px;
+    padding: 4px 12px 0 12px;
+    align-items: end;
+    justify-items: center;
   }}
   .standee-item {{
     display: flex;
@@ -964,16 +1075,7 @@ def build_xhs_showcase_html(
     </div>
 
     <div class="stage-fixed">
-      <div class="main-block">
-        <div class="main-poster">
-          <svg viewBox="{main_vb}" xmlns="http://www.w3.org/2000/svg">
-            <defs><clipPath id="xhs_clip_main_fixed"><path d="{main_d}"/></clipPath></defs>
-            <image href="{main_uri}" x="0" y="0" width="{main_vb_parts[2]}" height="{main_vb_parts[3]}" clip-path="url(#xhs_clip_main_fixed)"/>
-            {main_stroke_svg}
-          </svg>
-        </div>
-        {main_cap_html}
-      </div>
+      {top_main_stage_html}
       {standees_block_html}
     </div>
 

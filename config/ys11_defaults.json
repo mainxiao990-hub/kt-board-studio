@@ -1,0 +1,232 @@
+{
+  "set_id": "YS-11",
+  "set_name": "红丝绒奶油婚礼迎宾",
+  "delivery_mode": "A_CUSTOM_PRINT_PACK_ONLY",
+  "sku_mode": "text_custom",
+  "has_photo_slots": false,
+  "has_dynamic_text": true,
+  "dpi": 100,
+  "bleed_mm": 10.0,
+  "color_mode": "RGB",
+  "alpha_policy": "opaque_rgb",
+  "typography": {
+    "nickname_font_file": "PlayfairDisplay-Bold.ttf",
+    "nickname_font_family": "YS11SerifFont",
+    "fallback_font_stack": "'NotoSerifSC-Bold', 'Microsoft YaHei', serif",
+    "default_nickname": "",
+    "default_subtitle": "",
+    "base_font_size_mm": 120.0,
+    "max_chars_before_shrink": 12
+  },
+  "pieces": {
+    "main_board": {
+      "label": "暖米白复古婚礼迎宾主背景板（支持姓名/主题/日期定制）",
+      "short_label": "暖米白婚礼迎宾主板",
+      "display_dim": "140×210cm",
+      "install_mode": "落地支架",
+      "template_file": "ys11_main_board_template.svg",
+      "trim_width_mm": 1400.0,
+      "trim_height_mm": 2100.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 1420.0,
+      "canvas_height_mm": 2120.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "rectangle",
+      "cut_offset_mm": 0.0,
+      "stand_note": "背面配落地加重支架/T型底座（成交后支持按酒店场地等比定制尺寸）",
+      "photo_slots": [],
+      "dynamic_texts": [
+        {
+          "field": "couple_names",
+          "element_id": "couple_names_text",
+          "default_value": "Lin & Chen",
+          "color": "#7B131D",
+          "font_file": "Pacifico-Regular.ttf",
+          "font_family": "YS11ScriptFont",
+          "cjk_font_file": "LXGWWenKai-Bold.ttf",
+          "cjk_font_family": "YS11CJKScriptFont",
+          "base_font_size_mm": 152.0,
+          "letter_spacing_ratio": 0.03,
+          "font_weight": 400,
+          "rotate_deg": -3.8,
+          "box_mm": {
+            "x": 280.0,
+            "y": 485.0,
+            "w": 1030.0,
+            "h": 310.0
+          }
+        },
+        {
+          "field": "welcome_line",
+          "element_id": "welcome_line_text",
+          "default_value": "Welcome",
+          "color": "#7B131D",
+          "font_file": "PlayfairDisplay-Bold.ttf",
+          "font_family": "YS11SerifFont",
+          "cjk_font_file": "NotoSerifSC-Bold.ttf",
+          "cjk_font_family": "YS11CJKSerifFont",
+          "base_font_size_mm": 120.0,
+          "letter_spacing_ratio": 0.03,
+          "rotate_deg": 6.2,
+          "box_mm": {
+            "x": 95.0,
+            "y": 890.0,
+            "w": 720.0,
+            "h": 215.0
+          }
+        },
+        {
+          "field": "accent_word",
+          "element_id": "accent_word_text",
+          "default_value": "LOVE",
+          "color": "#7B131D",
+          "font_file": "PlayfairDisplay-Bold.ttf",
+          "font_family": "YS11SerifFont",
+          "cjk_font_file": "NotoSerifSC-Bold.ttf",
+          "cjk_font_family": "YS11CJKSerifFont",
+          "base_font_size_mm": 134.0,
+          "letter_spacing_ratio": 0.08,
+          "rotate_deg": 6.2,
+          "box_mm": {
+            "x": 295.0,
+            "y": 1065.0,
+            "w": 570.0,
+            "h": 220.0
+          }
+        },
+        {
+          "field": "wedding_date",
+          "element_id": "wedding_date_text",
+          "default_value": "2027.05.20",
+          "color": "#7B131D",
+          "font_file": "PlayfairDisplay-Bold.ttf",
+          "font_family": "YS11SerifFont",
+          "cjk_font_file": "NotoSerifSC-Bold.ttf",
+          "cjk_font_family": "YS11CJKSerifFont",
+          "base_font_size_mm": 86.0,
+          "letter_spacing_ratio": 0.05,
+          "rotate_deg": 3.5,
+          "box_mm": {
+            "x": 310.0,
+            "y": 1485.0,
+            "w": 770.0,
+            "h": 145.0
+          }
+        },
+        {
+          "field": "event_title",
+          "element_id": "event_title_text",
+          "default_value": "Wedding Banquet",
+          "color": "#7B131D",
+          "font_file": "PlayfairDisplay-Bold.ttf",
+          "font_family": "YS11SerifFont",
+          "cjk_font_file": "NotoSerifSC-Bold.ttf",
+          "cjk_font_family": "YS11CJKSerifFont",
+          "base_font_size_mm": 84.0,
+          "letter_spacing_ratio": 0.03,
+          "font_style": "italic",
+          "rotate_deg": 3.5,
+          "box_mm": {
+            "x": 215.0,
+            "y": 1615.0,
+            "w": 960.0,
+            "h": 160.0
+          }
+        }
+      ]
+    },
+    "standee_heart_left": {
+      "label": "左上大号红丝绒白蕾丝爱心破框牌",
+      "short_label": "大号红丝绒蕾丝爱心",
+      "display_dim": "62×70cm",
+      "install_mode": "泡沫双面胶",
+      "template_file": "ys11_standee_heart_left_template.svg",
+      "trim_width_mm": 620.0,
+      "trim_height_mm": 700.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 640.0,
+      "canvas_height_mm": 720.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 7.0,
+      "artwork_placed_mm": [
+        585.68,
+        670.0
+      ],
+      "cutline_outer_bbox_mm": [
+        597.6,
+        682.2
+      ],
+      "stand_note": "背面用厚泡沫双面胶/纳米胶破框叠贴于主板左上角（蕾丝镂空不掏空）",
+      "photo_slots": []
+    },
+    "standee_heart_right": {
+      "label": "右中号红丝绒白蕾丝爱心破框牌",
+      "short_label": "中号红丝绒蕾丝爱心",
+      "display_dim": "54×61cm",
+      "install_mode": "泡沫双面胶",
+      "template_file": "ys11_standee_heart_right_template.svg",
+      "trim_width_mm": 540.0,
+      "trim_height_mm": 610.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 560.0,
+      "canvas_height_mm": 630.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 7.0,
+      "artwork_placed_mm": [
+        510.0,
+        578.99
+      ],
+      "cutline_outer_bbox_mm": [
+        522.4,
+        591.5
+      ],
+      "stand_note": "背面用厚泡沫双面胶/纳米胶破框叠贴于主板右侧中段（蕾丝镂空不掏空）",
+      "photo_slots": []
+    }
+  },
+  "extra_guide_sections": [
+    {
+      "title": "三、交付内容边界与立体叠贴指引",
+      "bullets": [
+        "交付内容边界：本套电子设计稿交付【仅含 3 块 KT 板高清印刷稿 + 1:1 矢量刀线】（暖米白文字主板 1 块 + 左上大号/右中号红丝绒白蕾丝爱心破框牌 2 块）。实景效果图中的酒红/米白绒布幔、巨型布艺蝴蝶结、鲜花花艺、香槟塔与蜡烛花瓣均为现场氛围搭配参考，不含于本电子设计稿交付范围内。",
+        "蕾丝外轮廓工艺说明：两块红丝绒爱心牌均按外轮廓约 7mm 平滑闭合白边裁切，白蕾丝内部花纹孔洞直接高精度印刷呈现、绝不掏空，保证板件挺括不翘边、不易折断。",
+        "立体破框叠贴建议：主背景板使用落地支架立稳后，用 3–5mm 加厚泡沫双面胶或纳米无痕胶将大号爱心破框叠贴于主板左上角、中号爱心破框叠贴于主板右侧中段，即可呈现丰富层次立体感。"
+      ]
+    }
+  ],
+  "showcase": {
+    "width_px": 1080,
+    "height_px": 1440,
+    "aspect_ratio": "3:4",
+    "background_hex": "#F8F2EC",
+    "hide_fixed_dimensions": true
+  },
+  "delivery_security": {
+    "forbidden_extensions": [
+      ".fig",
+      ".json",
+      ".ttf",
+      ".otf",
+      ".woff",
+      ".woff2",
+      ".py",
+      ".md"
+    ],
+    "forbidden_name_fragments": [
+      "00_raw_ingest",
+      "01_ref",
+      "02_master",
+      "artwork",
+      "defaults",
+      "input_photos",
+      "manifest",
+      "master",
+      "order.json",
+      "qa_visual",
+      "raw",
+      "template"
+    ]
+  }
+}

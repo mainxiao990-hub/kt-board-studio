@@ -449,7 +449,50 @@ def paste_slot_photo_on_canvas(
         raw_t = ImageOps.exif_transpose(raw_probe)
         src_w, src_h = raw_t.size
 
-    if shape == "circle":
+    if shape == "standalone_cutout":
+        # Standalone die-cut photo standee (e.g. YS-10 bobble-head cutouts)
+        cw_px, ch_px = canvas_rgba.size
+        pad_mm = float(slot.get("pad_mm", 22.0))
+        pad_px = mm_to_px(pad_mm, dpi)
+        avail_w = max(64, cw_px - 2 * pad_px)
+        avail_h = max(64, ch_px - 2 * pad_px)
+        with Image.open(photo_path) as raw:
+            im = ImageOps.exif_transpose(raw)
+            if im.mode in ("RGBA", "LA"):
+                bg = Image.new("RGB", im.size, (255, 255, 255))
+                rgba = im.convert("RGBA")
+                bg.paste(rgba, mask=rgba.split()[-1])
+                im_rgb = bg
+            else:
+                im_rgb = im.convert("RGB")
+        arr = np.asarray(im_rgb)
+        # Check if photo is already a clean white-background cutout (corners near white)
+        c_pts = [arr[2, 2], arr[2, -3], arr[-3, 2], arr[-3, -3]]
+        is_white_cutout = all(int(c.min()) >= 240 for c in c_pts)
+        if is_white_cutout:
+            # Fit cleanly preserving native aspect ratio on opaque white
+            scale = min(avail_w / max(1, im_rgb.size[0]), avail_h / max(1, im_rgb.size[1]))
+            nw = max(64, int(round(im_rgb.size[0] * scale)))
+            nh = max(64, int(round(im_rgb.size[1] * scale)))
+            fitted = im_rgb.resize((nw, nh), Image.Resampling.LANCZOS).convert("RGBA")
+            canvas_rgba.alpha_composite(fitted, ((cw_px - nw) // 2, (ch_px - nh) // 2))
+            req_px = min(nw, nh)
+        else:
+            # Regular full-frame client photo -> YuNet face-centered circle with cute coral border
+            diam_px = min(avail_w, avail_h)
+            border_px = max(8, int(round(diam_px * 0.025)))
+            inner_d = diam_px - border_px * 2
+            sq_photo = crop_slot_photo_image(photo_path=photo_path, target_px=inner_d, adjustment=adjustment)
+            cmask = make_antialiased_circle_mask(inner_d)
+            ring_mask = make_antialiased_circle_mask(diam_px)
+            ring_rgba = Image.new("RGBA", (diam_px, diam_px), (228, 123, 106, 255))
+            ring_rgba.putalpha(ring_mask)
+            tile = sq_photo.convert("RGBA")
+            tile.putalpha(cmask)
+            ring_rgba.alpha_composite(tile, (border_px, border_px))
+            canvas_rgba.alpha_composite(ring_rgba, ((cw_px - diam_px) // 2, (ch_px - diam_px) // 2))
+            req_px = inner_d
+    elif shape == "circle":
         r_place_mm = float(slot["r_mm"]) + oversize_mm
         diam_px = max(64, int(math.ceil(r_place_mm * 2.0 / MM_PER_INCH * dpi)))
         sq_photo = crop_slot_photo_image(photo_path=photo_path, target_px=diam_px, adjustment=adjustment)
@@ -521,6 +564,12 @@ def render_text_box_overlay_playwright(
     text_color: str = "#2F6DA3",
     letter_spacing_ratio: float = 0.08,
     stroke_width_px: float = 0.0,
+    style_preset: str = "",
+    halo_color: str = "",
+    halo_width_px: float = 0.0,
+    rotate_deg: float = 0.0,
+    font_style: str = "normal",
+    font_weight: int = 700,
 ) -> tuple[Image.Image, dict[str, Any]]:
     """Render dynamic text transparently at exact target pixel dimensions with live DOM auto-fit guard."""
     safe_nick = (
@@ -529,20 +578,48 @@ def render_text_box_overlay_playwright(
         .replace(">", "&gt;")
     )
     init_spacing = max(1.0, font_size_px * letter_spacing_ratio)
-    stroke_css = (
-        f"-webkit-text-stroke:{stroke_width_px:.1f}px {text_color}; paint-order:stroke fill;"
-        if stroke_width_px > 0
-        else ""
-    )
+    if halo_color and halo_width_px > 0:
+        stroke_css = f"-webkit-text-stroke:{halo_width_px:.1f}px {halo_color}; paint-order:stroke fill;"
+    elif stroke_width_px > 0:
+        stroke_css = f"-webkit-text-stroke:{stroke_width_px:.1f}px {text_color}; paint-order:stroke fill;"
+    else:
+        stroke_css = ""
+    rot_css = f"transform: rotate({rotate_deg:.2f}deg);" if abs(rotate_deg) > 0.01 else ""
+    if style_preset == "white_3d":
+        inner_html = (
+            f"<span style='color:#FFFDFB; display:inline-block; "
+            "text-shadow: 0 12px 22px rgba(105,12,18,0.42), 0 6px 0 rgba(215,175,175,0.65), "
+            "-3px -3px 0 rgba(255,255,255,0.85); "
+            "-webkit-text-stroke: 6px #FFFDFB; paint-order:stroke fill;'>"
+            f"{safe_nick}</span>"
+        )
+    elif style_preset == "pastel_3d":
+        palette = ["#F07462", "#9BD3B8", "#F1D9A2", "#F3A3B5", "#8EC4E6"]
+        spans = []
+        for idx, ch in enumerate(nickname):
+            ch_esc = ch.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+            col = palette[idx % len(palette)]
+            is_suffix = ch.isalpha() and any(c.isdigit() for c in nickname)
+            sub_scale = "font-size:0.78em; vertical-align:0.04em;" if is_suffix else ""
+            spans.append(
+                f"<span style='color:{col}; {sub_scale} display:inline-block; "
+                "text-shadow: 0 10px 18px rgba(125,75,60,0.22), 0 4px 0 rgba(165,105,90,0.18), "
+                "-2px -2px 0 rgba(255,255,255,0.65); "
+                "-webkit-text-stroke: 4px rgba(255,255,255,0.55); paint-order:stroke fill;'>"
+                f"{ch_esc}</span>"
+            )
+        inner_html = "".join(spans)
+    else:
+        inner_html = safe_nick
     html = (
         "<!doctype html><html><head><meta charset='utf-8'><style>\n"
         f"{font_css}\n"
         f"html, body {{ margin:0; padding:0; width:{box_w_px}px; height:{box_h_px}px; overflow:hidden; background:transparent; }}\n"
         ".wrap { width:100%; height:100%; display:flex; align-items:center; justify-content:center; }\n"
-        f".nick {{ font-family:{font_family}; font-size:{font_size_px:.1f}px; font-weight:700; "
-        f"color:{text_color}; letter-spacing:{init_spacing:.1f}px; line-height:1; white-space:nowrap; {stroke_css} }}\n"
+        f".nick {{ font-family:{font_family}; font-size:{font_size_px:.1f}px; font-weight:{font_weight}; font-style:{font_style}; "
+        f"color:{text_color}; letter-spacing:{init_spacing:.1f}px; line-height:1.08; white-space:nowrap; {stroke_css} {rot_css} }}\n"
         "</style></head><body><div class='wrap'><div id='nick_el' class='nick'>"
-        f"{safe_nick}</div></div></body></html>"
+        f"{inner_html}</div></div></body></html>"
     )
     page.set_viewport_size({"width": box_w_px, "height": box_h_px})
     page.set_content(html, wait_until="load")
@@ -751,7 +828,7 @@ def draw_piece_qa_annotations(
             draw.ellipse([cx - rx, cy - ry, cx + rx, cy + ry], outline=(0, 180, 255, 235), width=3)
             draw.rounded_rectangle([cx - 18, cy - 12, cx + 18, cy + 12], radius=6, fill=(0, 120, 215, 220))
             draw.text((cx - 8, cy - 6), tag, fill=(255, 255, 255, 255))
-        else:
+        elif "x_mm" in s and "w_mm" in s:
             x0, y0 = s["x_mm"] * scale_x, s["y_mm"] * scale_y
             x1, y1 = (s["x_mm"] + s["w_mm"]) * scale_x, (s["y_mm"] + s["h_mm"]) * scale_y
             draw.rectangle([x0, y0, x1, y1], outline=(0, 180, 255, 235), width=3)
@@ -924,17 +1001,23 @@ def generate_qa_visuals(
 
         pad = 36
         hdr = 56
-        max_h = max(im.size[1] for _, im in panels)
-        total_w = sum(im.size[0] for _, im in panels) + pad * (len(panels) + 1)
-        sf_sheet = Image.new("RGB", (total_w, max_h + hdr + pad), (235, 238, 242))
+        cols = 3 if len(panels) >= 5 else len(panels)
+        rows_cnt = math.ceil(len(panels) / cols)
+        cell_w = max(im.size[0] for _, im in panels)
+        cell_h = max(im.size[1] for _, im in panels)
+        total_w = cols * cell_w + pad * (cols + 1)
+        total_h = rows_cnt * (cell_h + hdr) + pad * (rows_cnt + 1)
+        sf_sheet = Image.new("RGB", (total_w, total_h), (235, 238, 242))
         sfd = ImageDraw.Draw(sf_sheet)
-        x_cur = pad
-        for title, panel in panels:
-            sfd.text((x_cur, 18), title, fill=(38, 52, 68))
-            y_off = hdr + (max_h - panel.size[1]) // 2
-            sf_sheet.paste(panel, (x_cur, y_off))
-            sfd.rectangle([x_cur, y_off, x_cur + panel.size[0] - 1, y_off + panel.size[1] - 1], outline=(160, 175, 190), width=2)
-            x_cur += panel.size[0] + pad
+        for idx_p, (title, panel) in enumerate(panels):
+            r_i, c_i = divmod(idx_p, cols)
+            x_cur = pad + c_i * (cell_w + pad)
+            y_top = pad + r_i * (cell_h + hdr + pad)
+            sfd.text((x_cur, y_top), title, fill=(38, 52, 68))
+            y_off = y_top + hdr - 16 + (cell_h - panel.size[1]) // 2
+            x_off = x_cur + (cell_w - panel.size[0]) // 2
+            sf_sheet.paste(panel, (x_off, y_off))
+            sfd.rectangle([x_off, y_off, x_off + panel.size[0] - 1, y_off + panel.size[1] - 1], outline=(160, 175, 190), width=2)
 
         ov_name = "qa_overlay_spoon_fork.png" if is_spoon_fork else "qa_overlay_standees.png"
         out_sf_ov = qa_visual_dir / ov_name
@@ -1122,7 +1205,7 @@ def process_order(
                         art_rgba = art_rgba.resize((target_w_px, target_h_px), Image.Resampling.LANCZOS)
                     canvas_rgba.alpha_composite(art_rgba, (0, 0))
 
-                # C. Place frame-inlay circular/rect photos ON TOP of artwork (e.g. YS-03 scalloped frames)
+                # C. Place frame-inlay circular/rect/standalone photos ON TOP of artwork
                 for slot in over_slots:
                     photo_path = global_slot_photo_map[slot["id"]]
                     audit = paste_slot_photo_on_canvas(
@@ -1134,6 +1217,21 @@ def process_order(
                         oversize_mm=0.0,
                     )
                     photo_audit.append(audit)
+
+                # C2. Optional subtle micro-dot positioning guides (e.g. YS-10 bobble-head mount centers)
+                guide_dots = piece_cfg.get("guide_dots_mm") or []
+                show_guides = bool(order_cfg.get("show_guide_dots", piece_cfg.get("show_guide_dots", True)))
+                if guide_dots and show_guides:
+                    g_draw = ImageDraw.Draw(canvas_rgba)
+                    for gd in guide_dots:
+                        gx = mm_to_px(float(gd["cx_mm"]), dpi)
+                        gy = mm_to_px(float(gd["cy_mm"]), dpi)
+                        r_dot = max(5, mm_to_px(2.4, dpi))
+                        r_arm = max(14, mm_to_px(6.5, dpi))
+                        g_col = (205, 194, 184, 185)
+                        g_draw.line([(gx - r_arm, gy), (gx + r_arm, gy)], fill=g_col, width=3)
+                        g_draw.line([(gx, gy - r_arm), (gx, gy + r_arm)], fill=g_col, width=3)
+                        g_draw.ellipse([gx - r_dot, gy - r_dot, gx + r_dot, gy + r_dot], fill=g_col)
 
                 # D1. Legacy single nickname_text box (e.g. YS-01)
                 nick_id = piece_cfg.get("nickname_element_id")
@@ -1187,8 +1285,9 @@ def process_order(
                         fs_mm = compute_nickname_font_size_mm(val, base_fs_mm, b, max_chars_default=4)
                         fs_px = fs_mm / MM_PER_INCH * dpi
 
-                        # Optional per-field commercial font override
+                        # Optional per-field commercial font override + optional CJK companion font
                         dt_font_file = str(dt_item.get("font_file") or "").strip()
+                        cjk_font_file = str(dt_item.get("cjk_font_file") or "").strip()
                         if dt_font_file and dt_font_file != font_file_name:
                             dt_fam = str(dt_item.get("font_family") or "YSFieldCommercialFont")
                             dt_css, dt_ok, _ = build_font_css(fonts_dir, dt_font_file, dt_fam)
@@ -1197,6 +1296,13 @@ def process_order(
                         else:
                             use_css = font_css
                             use_fam = effective_font_family
+                        if cjk_font_file:
+                            cjk_fam = str(dt_item.get("cjk_font_family") or "YSCJKFallbackFont")
+                            cjk_css, cjk_ok, _ = build_font_css(fonts_dir, cjk_font_file, cjk_fam)
+                            if cjk_ok:
+                                use_css = use_css + "\n" + cjk_css
+                                primary_fam = use_fam.split(",")[0].strip()
+                                use_fam = f"{primary_fam}, '{cjk_fam}', {fallback_stack}"
 
                         txt_ov, fit_info = render_text_box_overlay_playwright(
                             page=page,
@@ -1209,6 +1315,12 @@ def process_order(
                             text_color=str(dt_item.get("color", "#B8322A")),
                             letter_spacing_ratio=float(dt_item.get("letter_spacing_ratio", 0.05)),
                             stroke_width_px=float(dt_item.get("stroke_width_px", 0.0)),
+                            style_preset=str(dt_item.get("style_preset", "")),
+                            halo_color=str(dt_item.get("halo_color", "")),
+                            halo_width_px=float(dt_item.get("halo_width_px", 0.0)),
+                            rotate_deg=float(dt_item.get("rotate_deg", 0.0)),
+                            font_style=str(dt_item.get("font_style", "normal")),
+                            font_weight=int(dt_item.get("font_weight", 700)),
                         )
                         print(
                             f"[INFO] Dynamic text ({piece_key}.{dt_item['field']}): '{val}' | "

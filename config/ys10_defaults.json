@@ -1,0 +1,437 @@
+{
+  "set_id": "YS-10",
+  "set_name": "油画棒大苹果摇头萌娃",
+  "delivery_mode": "A_CUSTOM_PRINT_PACK_ONLY",
+  "sku_mode": "photo_custom",
+  "has_photo_slots": true,
+  "has_dynamic_text": true,
+  "dpi": 100,
+  "bleed_mm": 10.0,
+  "color_mode": "RGB",
+  "alpha_policy": "opaque_rgb",
+  "typography": {
+    "nickname_font_file": "DynaPuff-Bold.ttf",
+    "nickname_font_family": "YS10AgeBubbleFont",
+    "fallback_font_stack": "'ResourceHanRoundedCN-Bold', 'Microsoft YaHei', sans-serif",
+    "default_nickname": "",
+    "default_subtitle": "",
+    "base_font_size_mm": 215.0,
+    "max_chars_before_shrink": 4
+  },
+  "pieces": {
+    "main_board": {
+      "label": "油画棒大苹果主背景板（不开孔通用版 · 含动态岁数与6枚标签）",
+      "short_label": "油画棒大苹果主背景板",
+      "display_dim": "176×180cm",
+      "install_mode": "落地支架（主板不开孔）",
+      "template_file": "ys10_main_board_template.svg",
+      "trim_width_mm": 1760.0,
+      "trim_height_mm": 1800.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 1780.0,
+      "canvas_height_mm": 1820.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 8.0,
+      "artwork_placed_mm": [
+        1727.8,
+        1768.0
+      ],
+      "cutline_outer_bbox_mm": [
+        1736.6,
+        1777.0
+      ],
+      "stand_note": "主板内部绝不掏空，背面配落地加重支架/背景架；正面含极淡 6 点定位微标，支持弹簧摇摇乐免打孔贴装或电动摇摆机芯穿孔安装",
+      "show_guide_dots": true,
+      "guide_dots_mm": [
+        {
+          "id": "mount_01",
+          "label": ":) LOVELY",
+          "cx_mm": 485.0,
+          "cy_mm": 800.0
+        },
+        {
+          "id": "mount_02",
+          "label": ":) CUTE",
+          "cx_mm": 890.0,
+          "cy_mm": 725.0
+        },
+        {
+          "id": "mount_03",
+          "label": ":) CHUBBY",
+          "cx_mm": 1295.0,
+          "cy_mm": 800.0
+        },
+        {
+          "id": "mount_04",
+          "label": ":) CLEVER",
+          "cx_mm": 545.0,
+          "cy_mm": 1210.0
+        },
+        {
+          "id": "mount_05",
+          "label": ":) INNOCENT",
+          "cx_mm": 890.0,
+          "cy_mm": 1370.0
+        },
+        {
+          "id": "mount_06",
+          "label": ":) ACTIVE",
+          "cx_mm": 1235.0,
+          "cy_mm": 1210.0
+        }
+      ],
+      "photo_slots": [],
+      "dynamic_texts": [
+        {
+          "field": "age",
+          "element_id": "age_text",
+          "default_value": "4th",
+          "color": "#F07462",
+          "font_file": "DynaPuff-Bold.ttf",
+          "font_family": "YS10AgeBubbleFont",
+          "base_font_size_mm": 275.0,
+          "letter_spacing_ratio": 0.04,
+          "style_preset": "pastel_3d",
+          "box_mm": {
+            "x": 585.0,
+            "y": 970.0,
+            "w": 610.0,
+            "h": 295.0
+          }
+        },
+        {
+          "field": "label_01",
+          "element_id": "label_01_text",
+          "default_value": ":) LOVELY",
+          "color": "#382E29",
+          "font_file": "ResourceHanRoundedCN-Bold.ttf",
+          "font_family": "YS10LabelRoundedFont",
+          "base_font_size_mm": 38.0,
+          "letter_spacing_ratio": 0.04,
+          "halo_color": "#FFFDF9",
+          "halo_width_px": 14.0,
+          "box_mm": {
+            "x": 330.0,
+            "y": 945.0,
+            "w": 310.0,
+            "h": 60.0
+          }
+        },
+        {
+          "field": "label_02",
+          "element_id": "label_02_text",
+          "default_value": ":) CUTE",
+          "color": "#382E29",
+          "font_file": "ResourceHanRoundedCN-Bold.ttf",
+          "font_family": "YS10LabelRoundedFont",
+          "base_font_size_mm": 38.0,
+          "letter_spacing_ratio": 0.04,
+          "halo_color": "#FFFDF9",
+          "halo_width_px": 14.0,
+          "box_mm": {
+            "x": 735.0,
+            "y": 865.0,
+            "w": 310.0,
+            "h": 60.0
+          }
+        },
+        {
+          "field": "label_03",
+          "element_id": "label_03_text",
+          "default_value": ":) CHUBBY",
+          "color": "#382E29",
+          "font_file": "ResourceHanRoundedCN-Bold.ttf",
+          "font_family": "YS10LabelRoundedFont",
+          "base_font_size_mm": 38.0,
+          "letter_spacing_ratio": 0.04,
+          "halo_color": "#FFFDF9",
+          "halo_width_px": 14.0,
+          "box_mm": {
+            "x": 1140.0,
+            "y": 945.0,
+            "w": 310.0,
+            "h": 60.0
+          }
+        },
+        {
+          "field": "label_04",
+          "element_id": "label_04_text",
+          "default_value": ":) CLEVER",
+          "color": "#382E29",
+          "font_file": "ResourceHanRoundedCN-Bold.ttf",
+          "font_family": "YS10LabelRoundedFont",
+          "base_font_size_mm": 38.0,
+          "letter_spacing_ratio": 0.04,
+          "halo_color": "#FFFDF9",
+          "halo_width_px": 14.0,
+          "box_mm": {
+            "x": 390.0,
+            "y": 1355.0,
+            "w": 310.0,
+            "h": 60.0
+          }
+        },
+        {
+          "field": "label_05",
+          "element_id": "label_05_text",
+          "default_value": ":) INNOCENT",
+          "color": "#382E29",
+          "font_file": "ResourceHanRoundedCN-Bold.ttf",
+          "font_family": "YS10LabelRoundedFont",
+          "base_font_size_mm": 38.0,
+          "letter_spacing_ratio": 0.04,
+          "halo_color": "#FFFDF9",
+          "halo_width_px": 14.0,
+          "box_mm": {
+            "x": 735.0,
+            "y": 1515.0,
+            "w": 310.0,
+            "h": 60.0
+          }
+        },
+        {
+          "field": "label_06",
+          "element_id": "label_06_text",
+          "default_value": ":) ACTIVE",
+          "color": "#382E29",
+          "font_file": "ResourceHanRoundedCN-Bold.ttf",
+          "font_family": "YS10LabelRoundedFont",
+          "base_font_size_mm": 38.0,
+          "letter_spacing_ratio": 0.04,
+          "halo_color": "#FFFDF9",
+          "halo_width_px": 14.0,
+          "box_mm": {
+            "x": 1080.0,
+            "y": 1355.0,
+            "w": 310.0,
+            "h": 60.0
+          }
+        }
+      ]
+    },
+    "standee_head_01": {
+      "label": "独立摇头萌娃头像 #1（:) LOVELY）",
+      "short_label": "摇头头像 :) LOVELY",
+      "display_dim": "36×36cm",
+      "install_mode": "摇摇乐/摇摆机芯件",
+      "template_file": "ys10_standee_head_01_template.svg",
+      "trim_width_mm": 360.0,
+      "trim_height_mm": 360.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 380.0,
+      "canvas_height_mm": 380.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 7.0,
+      "cutline_outer_bbox_mm": [
+        341.6,
+        349.8
+      ],
+      "stand_note": "独立异形摇头头像件（不印死在主板上），配透明弹簧摇摇乐底座或电动摇摆机芯使用",
+      "photo_slots": [
+        {
+          "id": "slot_01",
+          "order": 1,
+          "shape": "standalone_cutout",
+          "overlay_on_top": true,
+          "pad_mm": 18.0,
+          "label": ":) LOVELY"
+        }
+      ]
+    },
+    "standee_head_02": {
+      "label": "独立摇头萌娃头像 #2（:) CUTE）",
+      "short_label": "摇头头像 :) CUTE",
+      "display_dim": "36×36cm",
+      "install_mode": "摇摇乐/摇摆机芯件",
+      "template_file": "ys10_standee_head_02_template.svg",
+      "trim_width_mm": 360.0,
+      "trim_height_mm": 360.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 380.0,
+      "canvas_height_mm": 380.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 7.0,
+      "cutline_outer_bbox_mm": [
+        349.5,
+        348.8
+      ],
+      "stand_note": "独立异形摇头头像件（不印死在主板上），配透明弹簧摇摇乐底座或电动摇摆机芯使用",
+      "photo_slots": [
+        {
+          "id": "slot_02",
+          "order": 2,
+          "shape": "standalone_cutout",
+          "overlay_on_top": true,
+          "pad_mm": 18.0,
+          "label": ":) CUTE"
+        }
+      ]
+    },
+    "standee_head_03": {
+      "label": "独立摇头萌娃头像 #3（:) CHUBBY）",
+      "short_label": "摇头头像 :) CHUBBY",
+      "display_dim": "36×36cm",
+      "install_mode": "摇摇乐/摇摆机芯件",
+      "template_file": "ys10_standee_head_03_template.svg",
+      "trim_width_mm": 360.0,
+      "trim_height_mm": 360.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 380.0,
+      "canvas_height_mm": 380.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 7.0,
+      "cutline_outer_bbox_mm": [
+        333.3,
+        349.0
+      ],
+      "stand_note": "独立异形摇头头像件（不印死在主板上），配透明弹簧摇摇乐底座或电动摇摆机芯使用",
+      "photo_slots": [
+        {
+          "id": "slot_03",
+          "order": 3,
+          "shape": "standalone_cutout",
+          "overlay_on_top": true,
+          "pad_mm": 18.0,
+          "label": ":) CHUBBY"
+        }
+      ]
+    },
+    "standee_head_04": {
+      "label": "独立摇头萌娃头像 #4（:) CLEVER）",
+      "short_label": "摇头头像 :) CLEVER",
+      "display_dim": "36×36cm",
+      "install_mode": "摇摇乐/摇摆机芯件",
+      "template_file": "ys10_standee_head_04_template.svg",
+      "trim_width_mm": 360.0,
+      "trim_height_mm": 360.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 380.0,
+      "canvas_height_mm": 380.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 7.0,
+      "cutline_outer_bbox_mm": [
+        345.5,
+        349.5
+      ],
+      "stand_note": "独立异形摇头头像件（不印死在主板上），配透明弹簧摇摇乐底座或电动摇摆机芯使用",
+      "photo_slots": [
+        {
+          "id": "slot_04",
+          "order": 4,
+          "shape": "standalone_cutout",
+          "overlay_on_top": true,
+          "pad_mm": 18.0,
+          "label": ":) CLEVER"
+        }
+      ]
+    },
+    "standee_head_05": {
+      "label": "独立摇头萌娃头像 #5（:) INNOCENT）",
+      "short_label": "摇头头像 :) INNOCENT",
+      "display_dim": "36×36cm",
+      "install_mode": "摇摇乐/摇摆机芯件",
+      "template_file": "ys10_standee_head_05_template.svg",
+      "trim_width_mm": 360.0,
+      "trim_height_mm": 360.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 380.0,
+      "canvas_height_mm": 380.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 7.0,
+      "cutline_outer_bbox_mm": [
+        340.4,
+        349.8
+      ],
+      "stand_note": "独立异形摇头头像件（不印死在主板上），配透明弹簧摇摇乐底座或电动摇摆机芯使用",
+      "photo_slots": [
+        {
+          "id": "slot_05",
+          "order": 5,
+          "shape": "standalone_cutout",
+          "overlay_on_top": true,
+          "pad_mm": 18.0,
+          "label": ":) INNOCENT"
+        }
+      ]
+    },
+    "standee_head_06": {
+      "label": "独立摇头萌娃头像 #6（:) ACTIVE）",
+      "short_label": "摇头头像 :) ACTIVE",
+      "display_dim": "36×36cm",
+      "install_mode": "摇摇乐/摇摆机芯件",
+      "template_file": "ys10_standee_head_06_template.svg",
+      "trim_width_mm": 360.0,
+      "trim_height_mm": 360.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 380.0,
+      "canvas_height_mm": 380.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 7.0,
+      "cutline_outer_bbox_mm": [
+        340.4,
+        349.8
+      ],
+      "stand_note": "独立异形摇头头像件（不印死在主板上），配透明弹簧摇摇乐底座或电动摇摆机芯使用",
+      "photo_slots": [
+        {
+          "id": "slot_06",
+          "order": 6,
+          "shape": "standalone_cutout",
+          "overlay_on_top": true,
+          "pad_mm": 18.0,
+          "label": ":) ACTIVE"
+        }
+      ]
+    }
+  },
+  "extra_guide_sections": [
+    {
+      "title": "三、摇头互动配件安装指引（左右摇晃效果二选一）",
+      "bullets": [
+        "主板出厂为【不开孔通用版】，画面内部绝不掏空；6 个宝宝头像均为独立异形小板（不印死在主板上），主板正面 6 个标签上方已印制极淡微点定位辅助标，装上头像后完全遮挡。",
+        "方案① 免打孔省事版（推荐）：淘宝/拼多多自购 6 个「透明弹簧摇摇乐底座」（约 ¥1~2/个），撕开底座背胶贴在主板对应微点定位处，再把 6 块独立宝宝头像贴到弹簧顶面，轻碰或微风吹拂即可左右摇晃。",
+        "方案② 电动持续摇摆版：自购 6 个「电池/太阳能 KT 板摇摆机芯」，用美工刀/剪刀在主板 6 处微点定位中心戳约 1–1.5cm 小圆孔，将机芯粘在主板背面并把摆臂穿过圆孔粘在对应宝宝头像背面，开机即可持续自动左右摇摆。"
+      ]
+    }
+  ],
+  "showcase": {
+    "width_px": 1080,
+    "height_px": 1440,
+    "aspect_ratio": "3:4",
+    "background_hex": "#FBF6F0",
+    "hide_fixed_dimensions": true
+  },
+  "delivery_security": {
+    "forbidden_extensions": [
+      ".fig",
+      ".json",
+      ".ttf",
+      ".otf",
+      ".woff",
+      ".woff2",
+      ".py",
+      ".md"
+    ],
+    "forbidden_name_fragments": [
+      "00_raw_ingest",
+      "01_ref",
+      "02_master",
+      "artwork",
+      "defaults",
+      "input_photos",
+      "manifest",
+      "master",
+      "order.json",
+      "qa_visual",
+      "raw",
+      "template"
+    ]
+  }
+}

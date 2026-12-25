@@ -1,0 +1,192 @@
+{
+  "set_id": "YS-13",
+  "set_name": "波浪门头红白格苹果",
+  "delivery_mode": "A_FIXED_PRINT_PACK_ONLY",
+  "sku_mode": "fixed_set",
+  "has_photo_slots": false,
+  "has_dynamic_text": false,
+  "dpi": 100,
+  "bleed_mm": 10.0,
+  "color_mode": "RGB",
+  "alpha_policy": "opaque_rgb",
+  "typography": {
+    "nickname_font_file": "ResourceHanRoundedCN-Bold.ttf",
+    "nickname_font_family": "YS01CommercialFont",
+    "fallback_font_stack": "'Microsoft YaHei', sans-serif",
+    "default_nickname": "",
+    "default_subtitle": "",
+    "base_font_size_mm": 52.8,
+    "max_chars_before_shrink": 4
+  },
+  "pieces": {
+    "main_top_banner": {
+      "label": "顶部波浪弧形 HAPPY BIRTHDAY 四蝴蝶结门头牌",
+      "short_label": "波浪蝴蝶结门头牌",
+      "display_dim": "210×72cm",
+      "install_mode": "挂装/泡沫胶",
+      "template_file": "ys13_main_top_banner_template.svg",
+      "trim_width_mm": 2100.0,
+      "trim_height_mm": 720.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 2120.0,
+      "canvas_height_mm": 740.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 7.0,
+      "expected_cutline_paths": 1,
+      "artwork_placed_mm": [
+        2070.0,
+        685.14
+      ],
+      "cutline_outer_bbox_mm": [
+        2081.6,
+        696.3
+      ],
+      "stand_note": "顶部悬吊挂装或高强度泡沫双面胶固定于背景架顶部",
+      "photo_slots": []
+    },
+    "main_board": {
+      "label": "前层左倾大红苹果 HAPPY BIRTHDAY 主板",
+      "short_label": "大红苹果生日主板",
+      "display_dim": "130×130cm",
+      "install_mode": "落地支架",
+      "template_file": "ys13_main_board_template.svg",
+      "trim_width_mm": 1300.0,
+      "trim_height_mm": 1300.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 1320.0,
+      "canvas_height_mm": 1320.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 8.0,
+      "expected_cutline_paths": 1,
+      "artwork_placed_mm": [
+        1268.0,
+        1260.63
+      ],
+      "cutline_outer_bbox_mm": [
+        1280.4,
+        1273.8
+      ],
+      "stand_note": "背面配落地加重支架/T型底座，置前层左倾主视觉位",
+      "photo_slots": []
+    },
+    "standee_back_gingham_apple": {
+      "label": "后层斜向红白格苹果背景板",
+      "short_label": "斜向红白格苹果板",
+      "display_dim": "112×120cm",
+      "install_mode": "落地支架",
+      "template_file": "ys13_standee_back_gingham_apple_template.svg",
+      "trim_width_mm": 1120.0,
+      "trim_height_mm": 1200.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 1140.0,
+      "canvas_height_mm": 1220.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 8.0,
+      "expected_cutline_paths": 1,
+      "artwork_placed_mm": [
+        1088.0,
+        1158.44
+      ],
+      "cutline_outer_bbox_mm": [
+        1119.0,
+        1178.6
+      ],
+      "stand_note": "背面配落地支架，置红苹果后层右上方错落叠放",
+      "photo_slots": []
+    },
+    "standee_bottom_red_arch": {
+      "label": "右下深红弧形衔接底板",
+      "short_label": "右下深红弧形底板",
+      "display_dim": "120×72cm",
+      "install_mode": "三角支架",
+      "template_file": "ys13_standee_bottom_red_arch_template.svg",
+      "trim_width_mm": 1200.0,
+      "trim_height_mm": 720.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 1220.0,
+      "canvas_height_mm": 740.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 7.0,
+      "expected_cutline_paths": 1,
+      "artwork_placed_mm": [
+        1164.58,
+        690.0
+      ],
+      "cutline_outer_bbox_mm": [
+        1176.3,
+        701.8
+      ],
+      "stand_note": "背面配双槽落地 KT 板三角支架，置右下方衔接整体构图",
+      "photo_slots": []
+    },
+    "standee_stars_pack": {
+      "label": "奶黄色四角星异形配件板（4 枚独立刀线）",
+      "short_label": "奶黄四角星 4 枚装",
+      "display_dim": "66×64cm",
+      "install_mode": "泡沫双面胶",
+      "template_file": "ys13_standee_stars_pack_template.svg",
+      "trim_width_mm": 660.0,
+      "trim_height_mm": 640.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 680.0,
+      "canvas_height_mm": 660.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 7.0,
+      "expected_cutline_paths": 4,
+      "stand_note": "单板排 4 枚独立闭合外轮廓星星刀线，切出后用泡沫双面胶点缀于苹果左缘与雨丝帘两侧",
+      "photo_slots": []
+    }
+  },
+  "extra_guide_sections": [
+    {
+      "title": "三、交付内容边界与 5 组立体安装指引",
+      "bullets": [
+        "交付内容边界：本套电子设计稿交付【仅含 5 组 KT 板高清印刷稿 + 1:1 闭合矢量刀线】（顶部波浪四蝴蝶结门头牌、前层左倾大红苹果主板、后层斜向红白格苹果背景板、右下深红弧形衔接底板、以及 2×2 共 4 枚独立奶黄四角星配件板）。实景效果图中的金色雨丝帘、香槟塔、气球、鲜花、红白格心形抱枕、红色小推车及圆形地垫均为现场氛围搭配参考，不含于本电子设计稿交付范围内。",
+        "四角星配件板刀线说明：standee_stars_pack 单板内置 4 条独立平滑闭合外轮廓星星刀线（2 大 2 小），巡边切出后直接用泡沫双面胶点缀于大红苹果左缘及背景雨丝帘两侧即可。",
+        "立体叠放层次建议：后排立放斜向红白格苹果，前排左倾叠放大红苹果主板与右下深红弧形底板，顶部挂装或架装波浪门头牌，即可轻松还原高级复古红金派对层次。"
+      ]
+    }
+  ],
+  "showcase": {
+    "width_px": 1080,
+    "height_px": 1440,
+    "aspect_ratio": "3:4",
+    "background_hex": "#FBF3ED",
+    "hide_fixed_dimensions": true,
+    "dual_main_keys": [
+      "main_top_banner",
+      "main_board"
+    ]
+  },
+  "delivery_security": {
+    "forbidden_extensions": [
+      ".fig",
+      ".json",
+      ".ttf",
+      ".otf",
+      ".woff",
+      ".woff2",
+      ".py",
+      ".md"
+    ],
+    "forbidden_name_fragments": [
+      "00_raw_ingest",
+      "01_ref",
+      "02_master",
+      "artwork",
+      "defaults",
+      "input_photos",
+      "manifest",
+      "master",
+      "order.json",
+      "qa_visual",
+      "raw",
+      "template"
+    ]
+  }
+}

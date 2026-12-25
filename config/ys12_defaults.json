@@ -1,0 +1,344 @@
+{
+  "set_id": "YS-12",
+  "set_name": "红白格苹果小马派对",
+  "delivery_mode": "A_CUSTOM_PRINT_PACK_ONLY",
+  "sku_mode": "text_custom",
+  "has_photo_slots": false,
+  "has_dynamic_text": true,
+  "dpi": 100,
+  "bleed_mm": 10.0,
+  "color_mode": "RGB",
+  "alpha_policy": "opaque_rgb",
+  "typography": {
+    "nickname_font_file": "DynaPuff-Bold.ttf",
+    "nickname_font_family": "YS12AppleBubbleFont",
+    "fallback_font_stack": "'ResourceHanRoundedCN-Bold', 'Microsoft YaHei', sans-serif",
+    "default_nickname": "",
+    "default_subtitle": "",
+    "base_font_size_mm": 120.0,
+    "max_chars_before_shrink": 10
+  },
+  "pieces": {
+    "main_board": {
+      "label": "左·蓝白格小屋与倾斜大红苹果连体主板（支持改字）",
+      "short_label": "蓝白格小屋大苹果主板",
+      "display_dim": "170×114cm",
+      "install_mode": "落地支架",
+      "template_file": "ys12_main_board_template.svg",
+      "trim_width_mm": 1700.0,
+      "trim_height_mm": 1140.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 1720.0,
+      "canvas_height_mm": 1160.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 8.0,
+      "artwork_placed_mm": [
+        1668.0,
+        1089.61
+      ],
+      "cutline_outer_bbox_mm": [
+        1680.9,
+        1101.8
+      ],
+      "stand_note": "背面配 2 组落地加重支架/T型底座（左侧蓝白格小屋+倾斜大红苹果连体，支持一键定制字样）",
+      "photo_slots": [],
+      "dynamic_texts": [
+        {
+          "field": "left_line_1",
+          "element_id": "left_line_1_text",
+          "default_value": "HAPPY",
+          "color": "#FFFDFB",
+          "font_file": "DynaPuff-Bold.ttf",
+          "font_family": "YS12AppleBubbleFont",
+          "cjk_font_file": "ResourceHanRoundedCN-Bold.ttf",
+          "cjk_font_family": "YS12AppleCJKFont",
+          "base_font_size_mm": 122.0,
+          "letter_spacing_ratio": 0.06,
+          "style_preset": "white_3d",
+          "rotate_deg": -20.5,
+          "box_mm": {
+            "x": 625.0,
+            "y": 405.0,
+            "w": 740.0,
+            "h": 345.0
+          }
+        },
+        {
+          "field": "left_line_2",
+          "element_id": "left_line_2_text",
+          "default_value": "100 DAYS",
+          "color": "#FFFDFB",
+          "font_file": "DynaPuff-Bold.ttf",
+          "font_family": "YS12AppleBubbleFont",
+          "cjk_font_file": "ResourceHanRoundedCN-Bold.ttf",
+          "cjk_font_family": "YS12AppleCJKFont",
+          "base_font_size_mm": 124.0,
+          "letter_spacing_ratio": 0.05,
+          "style_preset": "white_3d",
+          "rotate_deg": -20.5,
+          "box_mm": {
+            "x": 665.0,
+            "y": 545.0,
+            "w": 845.0,
+            "h": 415.0
+          }
+        }
+      ]
+    },
+    "main_right_board": {
+      "label": "右·星星雏菊破框红底主板（支持改字）",
+      "short_label": "星星雏菊红底主板",
+      "display_dim": "136×170cm",
+      "install_mode": "落地支架",
+      "template_file": "ys12_main_right_board_template.svg",
+      "trim_width_mm": 1360.0,
+      "trim_height_mm": 1700.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 1380.0,
+      "canvas_height_mm": 1720.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 7.0,
+      "artwork_placed_mm": [
+        1330.0,
+        1654.93
+      ],
+      "cutline_outer_bbox_mm": [
+        1339.9,
+        1663.7
+      ],
+      "stand_note": "背面配落地加重支架/T型底座（顶部星星与雏菊绿叶破框，支持一键定制中英文欢迎语）",
+      "photo_slots": [],
+      "dynamic_texts": [
+        {
+          "field": "right_line_1",
+          "element_id": "right_line_1_text",
+          "default_value": "Welcome",
+          "color": "#F8DF7E",
+          "font_file": "Pacifico-Regular.ttf",
+          "font_family": "YS12PartyScriptFont",
+          "cjk_font_file": "ZCOOLKuaiLe-Regular.ttf",
+          "cjk_font_family": "YS12PartyCJKFont",
+          "base_font_size_mm": 106.0,
+          "letter_spacing_ratio": 0.04,
+          "font_weight": 400,
+          "rotate_deg": -2.0,
+          "box_mm": {
+            "x": 385.0,
+            "y": 640.0,
+            "w": 635.0,
+            "h": 175.0
+          }
+        },
+        {
+          "field": "right_line_2",
+          "element_id": "right_line_2_text",
+          "default_value": "to",
+          "color": "#F8DF7E",
+          "font_file": "Pacifico-Regular.ttf",
+          "font_family": "YS12PartyScriptFont",
+          "cjk_font_file": "ZCOOLKuaiLe-Regular.ttf",
+          "cjk_font_family": "YS12PartyCJKFont",
+          "base_font_size_mm": 94.0,
+          "letter_spacing_ratio": 0.04,
+          "font_weight": 400,
+          "rotate_deg": -1.5,
+          "box_mm": {
+            "x": 465.0,
+            "y": 780.0,
+            "w": 475.0,
+            "h": 145.0
+          }
+        },
+        {
+          "field": "right_line_3",
+          "element_id": "right_line_3_text",
+          "default_value": "my",
+          "color": "#F8DF7E",
+          "font_file": "Pacifico-Regular.ttf",
+          "font_family": "YS12PartyScriptFont",
+          "cjk_font_file": "ZCOOLKuaiLe-Regular.ttf",
+          "cjk_font_family": "YS12PartyCJKFont",
+          "base_font_size_mm": 98.0,
+          "letter_spacing_ratio": 0.04,
+          "font_weight": 400,
+          "rotate_deg": -1.5,
+          "box_mm": {
+            "x": 455.0,
+            "y": 905.0,
+            "w": 495.0,
+            "h": 155.0
+          }
+        },
+        {
+          "field": "right_line_4",
+          "element_id": "right_line_4_text",
+          "default_value": "party",
+          "color": "#F8DF7E",
+          "font_file": "Pacifico-Regular.ttf",
+          "font_family": "YS12PartyScriptFont",
+          "cjk_font_file": "ZCOOLKuaiLe-Regular.ttf",
+          "cjk_font_family": "YS12PartyCJKFont",
+          "base_font_size_mm": 108.0,
+          "letter_spacing_ratio": 0.04,
+          "font_weight": 400,
+          "rotate_deg": -2.0,
+          "box_mm": {
+            "x": 425.0,
+            "y": 1040.0,
+            "w": 555.0,
+            "h": 175.0
+          }
+        }
+      ]
+    },
+    "standee_back_gingham_apple": {
+      "label": "中后·细红白格弯蒂大苹果背景板",
+      "short_label": "细红白格大苹果板",
+      "display_dim": "110×140cm",
+      "install_mode": "落地支架",
+      "template_file": "ys12_standee_back_gingham_apple_template.svg",
+      "trim_width_mm": 1100.0,
+      "trim_height_mm": 1400.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 1120.0,
+      "canvas_height_mm": 1420.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 8.0,
+      "artwork_placed_mm": [
+        1053.12,
+        1368.0
+      ],
+      "cutline_outer_bbox_mm": [
+        1066.1,
+        1381.6
+      ],
+      "stand_note": "背面配落地支架，置中后方错落衬底",
+      "photo_slots": []
+    },
+    "standee_front_gingham_apple": {
+      "label": "左下·粗红白格红边苹果前景立牌",
+      "short_label": "粗红白格前景苹果",
+      "display_dim": "94×100cm",
+      "install_mode": "三角支架",
+      "template_file": "ys12_standee_front_gingham_apple_template.svg",
+      "trim_width_mm": 940.0,
+      "trim_height_mm": 1000.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 960.0,
+      "canvas_height_mm": 1020.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 7.0,
+      "artwork_placed_mm": [
+        910.0,
+        969.06
+      ],
+      "cutline_outer_bbox_mm": [
+        920.4,
+        980.6
+      ],
+      "stand_note": "背面配双槽落地 KT 板三角支架，置左下前景错层",
+      "photo_slots": []
+    },
+    "standee_left_pony_cloud": {
+      "label": "左前·黄云朵与绿斗篷小白马落地立牌",
+      "short_label": "黄云朵小白马立牌",
+      "display_dim": "75×110cm",
+      "install_mode": "三角支架",
+      "template_file": "ys12_standee_left_pony_cloud_template.svg",
+      "trim_width_mm": 750.0,
+      "trim_height_mm": 1100.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 770.0,
+      "canvas_height_mm": 1120.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 7.0,
+      "artwork_placed_mm": [
+        720.0,
+        1067.01
+      ],
+      "cutline_outer_bbox_mm": [
+        732.1,
+        1078.7
+      ],
+      "stand_note": "背面配双槽落地 KT 板三角支架，置左前景",
+      "photo_slots": []
+    },
+    "standee_right_pony": {
+      "label": "右前·黄鬃蓝绿尾卡通小马独立立牌",
+      "short_label": "蓝绿尾卡通小马",
+      "display_dim": "92×80cm",
+      "install_mode": "三角支架",
+      "template_file": "ys12_standee_right_pony_template.svg",
+      "trim_width_mm": 920.0,
+      "trim_height_mm": 800.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 940.0,
+      "canvas_height_mm": 820.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 7.0,
+      "artwork_placed_mm": [
+        887.74,
+        770.0
+      ],
+      "cutline_outer_bbox_mm": [
+        897.6,
+        780.5
+      ],
+      "stand_note": "背面配落地 KT 板三角支架（小马腿间空隙保留连体白边不掏空，立板稳固不易断）",
+      "photo_slots": []
+    }
+  },
+  "extra_guide_sections": [
+    {
+      "title": "三、交付内容边界与 6 件套层次摆位指引",
+      "bullets": [
+        "交付内容边界：本套电子设计稿交付【仅含 6 块 KT 板高清印刷稿 + 1:1 异形闭合矢量刀线】（左·蓝白格小屋大苹果主板、右·星星雏菊红底主板、中后·细红白格大苹果板、左下·粗红白格前景苹果、左前·黄云朵小白马、右前·蓝绿尾卡通小马）。实景效果图中的奶油布幔、鲜花花艺、中间立体红装饰道具/针织南瓜、藤编苹果小推车、红丝绒甜品台及气球均为现场氛围搭配参考，不含于本电子设计稿交付范围内。",
+        "全套 0 内部掏空工艺：所有果蒂弯折处、星星/雏菊破框边及卡通小马腿间空隙均保留完整顺滑连体白边（仅裁外轮廓），确保 5mm–8mm KT 板挺括稳固不易折断。",
+        "现场三层立体摆位参考：① 后排：中后细红白格大苹果板垫底；② 中排：左蓝白格小屋大苹果主板与右星星雏菊红底主板分居左右；③ 前排：粗红白格苹果、黄云朵小白马与蓝绿尾卡通小马用三角支架立于最前方错层即可还原封面层次。"
+      ]
+    }
+  ],
+  "showcase": {
+    "width_px": 1080,
+    "height_px": 1440,
+    "aspect_ratio": "3:4",
+    "background_hex": "#FBF5EE",
+    "hide_fixed_dimensions": true,
+    "dual_main_keys": [
+      "main_board",
+      "main_right_board"
+    ]
+  },
+  "delivery_security": {
+    "forbidden_extensions": [
+      ".fig",
+      ".json",
+      ".ttf",
+      ".otf",
+      ".woff",
+      ".woff2",
+      ".py",
+      ".md"
+    ],
+    "forbidden_name_fragments": [
+      "00_raw_ingest",
+      "01_ref",
+      "02_master",
+      "artwork",
+      "defaults",
+      "input_photos",
+      "manifest",
+      "master",
+      "order.json",
+      "qa_visual",
+      "raw",
+      "template"
+    ]
+  }
+}
