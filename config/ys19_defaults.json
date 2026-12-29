@@ -1,0 +1,220 @@
+{
+  "set_id": "YS-19",
+  "set_name": "粉白手绘涂鸦小动物周岁",
+  "delivery_mode": "A_CUSTOM_PRINT_PACK_ONLY",
+  "sku_mode": "text_custom",
+  "has_photo_slots": false,
+  "has_dynamic_text": false,
+  "dpi": 100,
+  "bleed_mm": 10.0,
+  "color_mode": "RGB",
+  "alpha_policy": "opaque_rgb",
+  "typography": {
+    "nickname_font_file": "ResourceHanRoundedCN-Bold.ttf",
+    "nickname_font_family": "YS19RoundedFont",
+    "fallback_font_stack": "'ResourceHanRoundedCN-Bold', 'Microsoft YaHei', sans-serif",
+    "default_nickname": "郭书钰",
+    "default_subtitle": "",
+    "base_font_size_mm": 64.0,
+    "max_chars_before_shrink": 4
+  },
+  "pieces": {
+    "main_left_board": {
+      "label": "左·暖米白手绘涂鸦「郭书钰 / Happy 1st Birthday」竖矩形主板",
+      "short_label": "暖米白手绘涂鸦主板",
+      "display_dim": "106×200cm",
+      "install_mode": "落地支架",
+      "template_file": "ys19_main_left_board_template.svg",
+      "trim_width_mm": 1060.0,
+      "trim_height_mm": 2000.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 1080.0,
+      "canvas_height_mm": 2020.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "rectangle",
+      "cut_offset_mm": 0.0,
+      "artwork_placed_mm": [
+        1060.0,
+        2000.0
+      ],
+      "cutline_outer_bbox_mm": [
+        1060.0,
+        2000.0
+      ],
+      "stand_note": "背面配落地加重支架；满幅出血标准矩形直切，正式接单支持替换宝宝姓名与岁数",
+      "photo_slots": []
+    },
+    "main_right_arch": {
+      "label": "右·浅粉波浪肌理「Happy Birthday」拱形主背景板",
+      "short_label": "浅粉肌理拱形主板",
+      "display_dim": "100×200cm",
+      "install_mode": "落地支架",
+      "template_file": "ys19_main_right_arch_template.svg",
+      "trim_width_mm": 1000.0,
+      "trim_height_mm": 2000.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 1020.0,
+      "canvas_height_mm": 2020.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 0.0,
+      "artwork_placed_mm": [
+        1000.0,
+        2000.0
+      ],
+      "cutline_outer_bbox_mm": [
+        998.8,
+        1998.3
+      ],
+      "stand_note": "背面配落地加重支架；四周含 10mm 同色肌理满幅出血，按 1:1 拱形刀线齐边巡边裁切无白边",
+      "photo_slots": []
+    },
+    "standee_party_bear": {
+      "label": "前景·戴生日帽招手棕熊立牌",
+      "short_label": "生日帽棕熊立牌",
+      "display_dim": "54×68cm",
+      "install_mode": "三角支架",
+      "template_file": "ys19_standee_party_bear_template.svg",
+      "trim_width_mm": 540.0,
+      "trim_height_mm": 680.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 560.0,
+      "canvas_height_mm": 700.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 7.0,
+      "artwork_placed_mm": [
+        490.11,
+        648.0
+      ],
+      "cutline_outer_bbox_mm": [
+        495.5,
+        653.0
+      ],
+      "stand_note": "背面配双槽落地 KT 板三角支架；完整顺滑白边裁切，耳朵/四肢/象鼻空隙绝不掏空",
+      "photo_slots": []
+    },
+    "standee_white_bunny": {
+      "label": "前景·长耳白兔立牌",
+      "short_label": "长耳白兔立牌",
+      "display_dim": "46×70cm",
+      "install_mode": "三角支架",
+      "template_file": "ys19_standee_white_bunny_template.svg",
+      "trim_width_mm": 460.0,
+      "trim_height_mm": 700.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 480.0,
+      "canvas_height_mm": 720.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 7.0,
+      "artwork_placed_mm": [
+        327.15,
+        668.0
+      ],
+      "cutline_outer_bbox_mm": [
+        333.0,
+        673.8
+      ],
+      "stand_note": "背面配双槽落地 KT 板三角支架；完整顺滑白边裁切，耳朵/四肢/象鼻空隙绝不掏空",
+      "photo_slots": []
+    },
+    "standee_cream_cub": {
+      "label": "前景·浅杏小熊仔立牌",
+      "short_label": "浅杏小熊仔立牌",
+      "display_dim": "42×52cm",
+      "install_mode": "三角支架",
+      "template_file": "ys19_standee_cream_cub_template.svg",
+      "trim_width_mm": 420.0,
+      "trim_height_mm": 520.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 440.0,
+      "canvas_height_mm": 540.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 7.0,
+      "artwork_placed_mm": [
+        373.74,
+        488.0
+      ],
+      "cutline_outer_bbox_mm": [
+        378.0,
+        493.3
+      ],
+      "stand_note": "背面配双槽落地 KT 板三角支架；完整顺滑白边裁切，耳朵/四肢/象鼻空隙绝不掏空",
+      "photo_slots": []
+    },
+    "standee_pink_elephant": {
+      "label": "前景·浅粉小象立牌",
+      "short_label": "浅粉小象立牌",
+      "display_dim": "68×56cm",
+      "install_mode": "三角支架",
+      "template_file": "ys19_standee_pink_elephant_template.svg",
+      "trim_width_mm": 680.0,
+      "trim_height_mm": 560.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 700.0,
+      "canvas_height_mm": 580.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 7.0,
+      "artwork_placed_mm": [
+        562.91,
+        528.0
+      ],
+      "cutline_outer_bbox_mm": [
+        569.2,
+        534.4
+      ],
+      "stand_note": "背面配双槽落地 KT 板三角支架；完整顺滑白边裁切，耳朵/四肢/象鼻空隙绝不掏空",
+      "photo_slots": []
+    }
+  },
+  "extra_guide_sections": [
+    {
+      "title": "三、改字定制说明与交付内容边界",
+      "bullets": [
+        "正式接单改字范围：本套支持正式接单时替换左主板宝宝姓名（如「郭书钰」）与岁数（如「1st Birthday」改 2nd / 百天 / 满月），成交后并可按实际宴会场地墙面等比定制尺寸。",
+        "交付内容边界：本套电子设计稿交付【仅含 6 块 KT 板高清印刷稿 + 1:1 闭合平滑外轮廓矢量刀线】（左暖米白手绘涂鸦矩形主板、右浅粉波浪肌理拱形主板、戴生日帽棕熊立牌、长耳白兔立牌、浅杏小熊仔立牌、浅粉小象立牌；小熊腿间、兔耳间及小象象鼻空隙均绝不掏空，保留完整顺滑白边）。实景效果图中的玫瑰金数字「1」气球、奶茶色蝴蝶结铝膜气球、白粉橙乳胶气球、粉色花艺与白色罗马柱、「岁岁平安/周岁快乐」礼盒、粉色圆地垫及「聪明门」木架挂布均为现场氛围搭配参考，不含于本电子设计稿交付范围内。",
+        "拱形与矩形主板出片提示：左主板为满幅出血标准矩形直切，右浅粉肌理拱形主板已内置 10mm 同色肌理满幅出血，快印店直接按 1:1 拱形刀线齐边巡边裁切即可无缝对接无白边。"
+      ]
+    }
+  ],
+  "showcase": {
+    "width_px": 1080,
+    "height_px": 1440,
+    "aspect_ratio": "3:4",
+    "background_hex": "#FAF3F0",
+    "hide_fixed_dimensions": true,
+    "dual_main_keys": [
+      "main_left_board",
+      "main_right_arch"
+    ]
+  },
+  "delivery_security": {
+    "forbidden_extensions": [
+      ".fig",
+      ".json",
+      ".ttf",
+      ".otf",
+      ".woff",
+      ".woff2",
+      ".py",
+      ".md"
+    ],
+    "forbidden_name_fragments": [
+      "00_raw_ingest",
+      "01_ref",
+      "02_master",
+      "artwork",
+      "defaults",
+      "input_photos",
+      "manifest",
+      "master",
+      "order.json",
+      "qa_visual",
+      "raw",
+      "template"
+    ]
+  }
+}

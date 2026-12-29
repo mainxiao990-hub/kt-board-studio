@@ -1,0 +1,141 @@
+{
+  "set_id": "YS-16",
+  "set_name": "KT猫手账本宝宝周岁",
+  "delivery_mode": "A_CUSTOM_PRINT_PACK_ONLY",
+  "sku_mode": "photo_custom",
+  "has_photo_slots": false,
+  "has_dynamic_text": false,
+  "dpi": 100,
+  "bleed_mm": 10.0,
+  "color_mode": "RGB",
+  "alpha_policy": "opaque_rgb",
+  "typography": {
+    "nickname_font_file": "ResourceHanRoundedCN-Bold.ttf",
+    "nickname_font_family": "YS16RoundedFont",
+    "fallback_font_stack": "'ResourceHanRoundedCN-Bold', 'Microsoft YaHei', sans-serif",
+    "default_nickname": "派派",
+    "default_subtitle": "",
+    "base_font_size_mm": 64.0,
+    "max_chars_before_shrink": 4
+  },
+  "pieces": {
+    "main_board": {
+      "label": "后层·双页活页手账本主背景板",
+      "short_label": "双页活页手账本主板",
+      "display_dim": "240×166cm",
+      "install_mode": "落地支架",
+      "template_file": "ys16_main_board_template.svg",
+      "trim_width_mm": 2400.0,
+      "trim_height_mm": 1660.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 2420.0,
+      "canvas_height_mm": 1680.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 7.0,
+      "artwork_placed_mm": [
+        2368.0,
+        1597.26
+      ],
+      "cutline_outer_bbox_mm": [
+        2399.0,
+        1599.9
+      ],
+      "stand_note": "背面配双组落地加重支架/背景架；支持宽幅整体出片或沿中缝拆分为左右两块常规 120cm 幅宽无缝拼合",
+      "photo_slots": []
+    },
+    "standee_left_kitty": {
+      "label": "左前·蓝背带裤 KT 猫捧爱心信封与小熊连体立牌",
+      "short_label": "蓝背带KT猫与小熊立牌",
+      "display_dim": "82×82cm",
+      "install_mode": "三角支架",
+      "template_file": "ys16_standee_left_kitty_template.svg",
+      "trim_width_mm": 820.0,
+      "trim_height_mm": 820.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 840.0,
+      "canvas_height_mm": 840.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 8.0,
+      "artwork_placed_mm": [
+        786.0,
+        770.96
+      ],
+      "cutline_outer_bbox_mm": [
+        797.1,
+        779.8
+      ],
+      "stand_note": "背面配双槽落地 KT 板三角支架；完整连体顺滑白边裁切，角色与胡须间隙不掏空",
+      "photo_slots": []
+    },
+    "standee_right_kitty": {
+      "label": "右前·浅蓝背带裤戴生日帽 KT 猫招手立牌",
+      "short_label": "生日帽KT猫招手立牌",
+      "display_dim": "72×100cm",
+      "install_mode": "三角支架",
+      "template_file": "ys16_standee_right_kitty_template.svg",
+      "trim_width_mm": 720.0,
+      "trim_height_mm": 1000.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 740.0,
+      "canvas_height_mm": 1020.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 8.0,
+      "artwork_placed_mm": [
+        675.24,
+        966.0
+      ],
+      "cutline_outer_bbox_mm": [
+        685.1,
+        975.7
+      ],
+      "stand_note": "背面配双槽落地 KT 板三角支架；完整连体顺滑白边裁切，角色与帽顶绒球间隙不掏空",
+      "photo_slots": []
+    }
+  },
+  "extra_guide_sections": [
+    {
+      "title": "三、定制说明、分幅出片与交付内容边界",
+      "bullets": [
+        "正式接单定制范围：本套支持正式接单时按客户需求替换宝宝昵称（如「派派」）、岁数（如「1岁」「百天」「2岁」）及左页 2 处宝宝照片，成交后并可按实际宴会场地墙面等比定制尺寸。",
+        "手账本主板分幅提示：后层双页活页手账本主板（标准示范净尺寸 240×166cm）支持宽幅无缝整体出片，也支持快印店/广告加工店沿正中活页装订缝拆分为左右两块常规 120cm 幅宽 KT 板无缝拼合制作。",
+        "交付内容边界与工艺：本套电子设计稿交付【仅含 3 块 KT 板高清印刷稿 + 1:1 闭合平滑外轮廓矢量刀线】（后层双页手账本主板、左前蓝背带裤 KT 猫与小熊连体立牌、右前戴生日帽 KT 猫招手立牌；手账本中缝活页环间隙与角色内部空隙均绝不掏空，保留完整顺滑连体白边）。实景效果图中的马卡龙气球、白粉玫瑰地排花艺、「聪明门」木架与抓周道具均为现场氛围搭配参考，不含于本电子设计稿交付范围内。"
+      ]
+    }
+  ],
+  "showcase": {
+    "width_px": 1080,
+    "height_px": 1440,
+    "aspect_ratio": "3:4",
+    "background_hex": "#F8F3EC",
+    "hide_fixed_dimensions": true
+  },
+  "delivery_security": {
+    "forbidden_extensions": [
+      ".fig",
+      ".json",
+      ".ttf",
+      ".otf",
+      ".woff",
+      ".woff2",
+      ".py",
+      ".md"
+    ],
+    "forbidden_name_fragments": [
+      "00_raw_ingest",
+      "01_ref",
+      "02_master",
+      "artwork",
+      "defaults",
+      "input_photos",
+      "manifest",
+      "master",
+      "order.json",
+      "qa_visual",
+      "raw",
+      "template"
+    ]
+  }
+}

@@ -713,7 +713,8 @@ def build_xhs_showcase_html(
     main_vb_parts = main_vb.split()
     main_uri = image_to_resized_data_uri(main_png, 1100)
 
-    is_single_piece = len(side_keys) == 0
+    is_single_piece = len(piece_keys) == 1
+    is_dual_only = len(dual_main_keys) == 2 and len(side_keys) == 0
     is_rect_main = main_cfg.get("cutline_type") == "rectangle"
     total_slots = get_total_photo_slots(defaults)
     sku_mode = get_sku_mode(defaults)
@@ -818,7 +819,7 @@ def build_xhs_showcase_html(
     standees_cls = "standees-grid" if use_grid_standees else "standees-row"
     standees_block_html = (
         ""
-        if is_single_piece
+        if (is_single_piece or len(side_keys) == 0)
         else f'<div class="{standees_cls}">{"".join(standees_html)}</div>'
     )
     main_stroke_svg = "" if is_rect_main else f"<path d='{main_d}' fill='none' stroke='#FFFFFF' stroke-width='10'/>"
@@ -868,9 +869,12 @@ def build_xhs_showcase_html(
     if is_single_piece:
         main_poster_w = "650px"
     else:
-        base_w = 430 if use_grid_standees else (470 if is_rect_main else 540)
-        max_h_cap = 450.0 if use_grid_standees else (550.0 if has_install_specs else 610.0)
         main_aspect = float(main_cfg["canvas_width_mm"]) / max(1.0, float(main_cfg["canvas_height_mm"]))
+        if main_aspect >= 1.25 and not use_grid_standees:
+            base_w = 820
+        else:
+            base_w = 430 if use_grid_standees else (470 if is_rect_main else 540)
+        max_h_cap = 450.0 if use_grid_standees else (550.0 if has_install_specs else 610.0)
         capped_w = min(base_w, int(round(max_h_cap * main_aspect)))
         main_poster_w = f"{max(240, capped_w)}px"
     row_gap_px = "10px" if compact_row else "14px"
@@ -945,7 +949,7 @@ def build_xhs_showcase_html(
     min-width: 0;
   }}
   .dual-main-svg-wrap {{
-    height: 455px;
+    height: {"740px" if is_dual_only else "455px"};
     display: flex;
     align-items: flex-end;
     justify-content: center;

@@ -1,0 +1,191 @@
+{
+  "set_id": "YS-17",
+  "set_name": "玉桂狗十岁生日迎宾区",
+  "delivery_mode": "A_CUSTOM_PRINT_PACK_ONLY",
+  "sku_mode": "fixed_set",
+  "has_photo_slots": false,
+  "has_dynamic_text": false,
+  "dpi": 100,
+  "bleed_mm": 10.0,
+  "color_mode": "RGB",
+  "alpha_policy": "opaque_rgb",
+  "typography": {
+    "nickname_font_file": "ResourceHanRoundedCN-Bold.ttf",
+    "nickname_font_family": "YS17RoundedFont",
+    "fallback_font_stack": "'ResourceHanRoundedCN-Bold', 'Microsoft YaHei', sans-serif",
+    "default_nickname": "十岁迎宾区",
+    "default_subtitle": "",
+    "base_font_size_mm": 64.0,
+    "max_chars_before_shrink": 6
+  },
+  "pieces": {
+    "main_board": {
+      "label": "主背景·奶油波浪顶玉桂狗捧马卡龙主板",
+      "short_label": "玉桂狗波浪顶主板",
+      "display_dim": "150×198cm",
+      "install_mode": "落地支架",
+      "template_file": "ys17_main_board_template.svg",
+      "trim_width_mm": 1500.0,
+      "trim_height_mm": 1980.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 1520.0,
+      "canvas_height_mm": 2000.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 6.0,
+      "artwork_placed_mm": [
+        1466.71,
+        1950.0
+      ],
+      "cutline_outer_bbox_mm": [
+        1469.5,
+        1952.8
+      ],
+      "stand_note": "背面配落地加重支架/背景架；标配平滑波浪顶闭合外轮廓刀线，接单可按需改岁数与等比调尺寸",
+      "photo_slots": []
+    },
+    "standee_signpost": {
+      "label": "右侧·三层箭头 WELCOME/HAPPY 10TH/PARTY 路标立牌",
+      "short_label": "三层箭头路标立牌",
+      "display_dim": "82×136cm",
+      "install_mode": "三角支架",
+      "template_file": "ys17_standee_signpost_template.svg",
+      "trim_width_mm": 820.0,
+      "trim_height_mm": 1360.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 840.0,
+      "canvas_height_mm": 1380.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 8.0,
+      "artwork_placed_mm": [
+        786.0,
+        1324.33
+      ],
+      "cutline_outer_bbox_mm": [
+        796.1,
+        1334.3
+      ],
+      "stand_note": "背面配双槽落地 KT 板三角支架；路标杆与箭头间隙绝不掏空，保留完整顺滑白边",
+      "photo_slots": []
+    },
+    "standee_cupcake": {
+      "label": "右前·樱桃蝴蝶结纸杯蛋糕立牌",
+      "short_label": "樱桃纸杯蛋糕立牌",
+      "display_dim": "64×76cm",
+      "install_mode": "三角支架",
+      "template_file": "ys17_standee_cupcake_template.svg",
+      "trim_width_mm": 640.0,
+      "trim_height_mm": 760.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 660.0,
+      "canvas_height_mm": 780.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 8.0,
+      "artwork_placed_mm": [
+        604.84,
+        726.0
+      ],
+      "cutline_outer_bbox_mm": [
+        615.3,
+        737.2
+      ],
+      "stand_note": "背面配双槽落地 KT 板三角支架；樱桃果蒂与奶油边平滑闭合白边裁切",
+      "photo_slots": []
+    },
+    "standee_cloud_left": {
+      "label": "左上叠贴·粉星奶油云朵装饰片",
+      "short_label": "左上粉星云朵片",
+      "display_dim": "62×44cm",
+      "install_mode": "泡沫双面胶",
+      "template_file": "ys17_standee_cloud_left_template.svg",
+      "trim_width_mm": 620.0,
+      "trim_height_mm": 440.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 640.0,
+      "canvas_height_mm": 460.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 7.0,
+      "artwork_placed_mm": [
+        537.23,
+        408.0
+      ],
+      "cutline_outer_bbox_mm": [
+        545.3,
+        416.3
+      ],
+      "stand_note": "背面贴厚泡沫双面胶立体叠贴于主板左上/右下位置",
+      "photo_slots": []
+    },
+    "standee_cloud_right": {
+      "label": "右下叠贴·黄星奶油云朵装饰片",
+      "short_label": "右下黄星云朵片",
+      "display_dim": "56×44cm",
+      "install_mode": "泡沫双面胶",
+      "template_file": "ys17_standee_cloud_right_template.svg",
+      "trim_width_mm": 560.0,
+      "trim_height_mm": 440.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 580.0,
+      "canvas_height_mm": 460.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 7.0,
+      "artwork_placed_mm": [
+        488.7,
+        408.0
+      ],
+      "cutline_outer_bbox_mm": [
+        497.4,
+        416.1
+      ],
+      "stand_note": "背面贴厚泡沫双面胶立体叠贴于主板左上/右下位置",
+      "photo_slots": []
+    }
+  },
+  "extra_guide_sections": [
+    {
+      "title": "三、按需定制与交付内容边界",
+      "bullets": [
+        "岁数与尺寸按需微调：本款标配 10 岁成长宴主题（Welcome to Our Little Princess 10th Birthday Party / HAPPY 10TH），成交后支持按客户场地等比定制尺寸，亦可按需代改其他岁数或称呼。",
+        "交付内容边界：本套电子设计稿交付【仅含 5 块 KT 板高清印刷稿 + 1:1 闭合平滑外轮廓矢量刀线】（奶油波浪顶玉桂狗主板、三层箭头路标立牌、樱桃蝴蝶结纸杯蛋糕立牌、左上粉星云朵装饰片、右下黄星云朵装饰片；画面内部与路标杆空隙均绝不掏空，保留完整顺滑连体白边）。实景效果图中的气球、马卡龙皇冠雕塑、发光云朵灯牌、立体数字「10」与粉色礼盒均为现场氛围搭配参考，不含于本电子设计稿交付范围内。",
+        "叠贴安装提示：两块云朵装饰片建议背面贴 5mm–10mm 厚泡沫双面胶或小块废 KT 板垫高，立体叠贴在主板左上与右下位置以还原封面层次感。"
+      ]
+    }
+  ],
+  "showcase": {
+    "width_px": 1080,
+    "height_px": 1440,
+    "aspect_ratio": "3:4",
+    "background_hex": "#FAF3E8",
+    "hide_fixed_dimensions": true
+  },
+  "delivery_security": {
+    "forbidden_extensions": [
+      ".fig",
+      ".json",
+      ".ttf",
+      ".otf",
+      ".woff",
+      ".woff2",
+      ".py",
+      ".md"
+    ],
+    "forbidden_name_fragments": [
+      "00_raw_ingest",
+      "01_ref",
+      "02_master",
+      "artwork",
+      "defaults",
+      "input_photos",
+      "manifest",
+      "master",
+      "order.json",
+      "qa_visual",
+      "raw",
+      "template"
+    ]
+  }
+}

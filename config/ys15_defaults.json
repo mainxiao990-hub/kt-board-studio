@@ -1,0 +1,120 @@
+{
+  "set_id": "YS-15",
+  "set_name": "奶油红白苹果生日宴",
+  "delivery_mode": "A_FIXED_PRINT_PACK_ONLY",
+  "sku_mode": "fixed_set",
+  "has_photo_slots": false,
+  "has_dynamic_text": false,
+  "dpi": 100,
+  "bleed_mm": 10.0,
+  "color_mode": "RGB",
+  "alpha_policy": "opaque_rgb",
+  "typography": {
+    "nickname_font_file": "ResourceHanRoundedCN-Bold.ttf",
+    "nickname_font_family": "YS01CommercialFont",
+    "fallback_font_stack": "'Microsoft YaHei', sans-serif",
+    "default_nickname": "",
+    "default_subtitle": "",
+    "base_font_size_mm": 52.8,
+    "max_chars_before_shrink": 4
+  },
+  "pieces": {
+    "main_board": {
+      "label": "左·红边奶油苹果 Happy Birthday 主板",
+      "short_label": "红边奶油苹果主板",
+      "display_dim": "130×144cm",
+      "install_mode": "落地支架",
+      "template_file": "ys15_main_board_template.svg",
+      "trim_width_mm": 1300.0,
+      "trim_height_mm": 1440.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 1320.0,
+      "canvas_height_mm": 1460.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 8.0,
+      "artwork_placed_mm": [
+        1266.91,
+        1408.0
+      ],
+      "cutline_outer_bbox_mm": [
+        1275.8,
+        1419.8
+      ],
+      "stand_note": "背面配落地加重支架/T型底座（苹果叶蒂凹口顺滑包边、画面内部绝不掏空）",
+      "photo_slots": []
+    },
+    "main_welcome_board": {
+      "label": "右·顶部苹果破框波浪边「欢迎来到 生日宴」竖版迎宾主板",
+      "short_label": "苹果破框波浪迎宾板",
+      "display_dim": "96×208cm",
+      "install_mode": "落地支架",
+      "template_file": "ys15_main_welcome_board_template.svg",
+      "trim_width_mm": 960.0,
+      "trim_height_mm": 2080.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 980.0,
+      "canvas_height_mm": 2100.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 7.0,
+      "artwork_placed_mm": [
+        922.57,
+        2050.0
+      ],
+      "cutline_outer_bbox_mm": [
+        933.5,
+        2060.1
+      ],
+      "stand_note": "背面配落地加重支架/T型底座（顶部苹果破框与四周波浪边顺滑闭合、画面内部不掏空）",
+      "photo_slots": []
+    }
+  },
+  "extra_guide_sections": [
+    {
+      "title": "三、交付内容边界与现场摆位参考",
+      "bullets": [
+        "交付内容边界：本套电子设计稿交付【仅含 2 块 KT 板高清印刷稿 + 1:1 异形闭合矢量刀线】（左·红边奶油苹果 Happy Birthday 主板 + 右·顶部苹果破框波浪边「欢迎来到 生日宴 / Happy Birthday」竖版迎宾主板）。实景效果图中的奶油垂感布幔与红丝带、绿植枝叶、红白及波波气球、甜品圆桌与礼盒均为现场氛围搭配参考，不含于本电子设计稿交付范围内。",
+        "顺滑闭合刀线工艺：两块板件均按外轮廓顺滑白边裁切，苹果叶蒂凹口与波浪外边平滑包边、画面内部绝不掏空，保证 5mm–8mm KT 板挺括耐用不易折断。",
+        "现场摆位建议：左置红边奶油苹果主板、右置苹果破框波浪迎宾竖板，两板均配落地加重支架立稳，中间可自由搭配甜品圆桌、礼盒或红白气球链还原法式奶油质感。"
+      ]
+    }
+  ],
+  "showcase": {
+    "width_px": 1080,
+    "height_px": 1440,
+    "aspect_ratio": "3:4",
+    "background_hex": "#FAF4EC",
+    "hide_fixed_dimensions": true,
+    "dual_main_keys": [
+      "main_board",
+      "main_welcome_board"
+    ]
+  },
+  "delivery_security": {
+    "forbidden_extensions": [
+      ".fig",
+      ".json",
+      ".ttf",
+      ".otf",
+      ".woff",
+      ".woff2",
+      ".py",
+      ".md"
+    ],
+    "forbidden_name_fragments": [
+      "00_raw_ingest",
+      "01_ref",
+      "02_master",
+      "artwork",
+      "defaults",
+      "input_photos",
+      "manifest",
+      "master",
+      "order.json",
+      "qa_visual",
+      "raw",
+      "template"
+    ]
+  }
+}

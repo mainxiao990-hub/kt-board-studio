@@ -1,0 +1,166 @@
+{
+  "set_id": "YS-18",
+  "set_name": "玉桂狗十岁生日签到甜品区",
+  "delivery_mode": "A_CUSTOM_PRINT_PACK_ONLY",
+  "sku_mode": "fixed_set",
+  "has_photo_slots": false,
+  "has_dynamic_text": false,
+  "dpi": 100,
+  "bleed_mm": 10.0,
+  "color_mode": "RGB",
+  "alpha_policy": "opaque_rgb",
+  "typography": {
+    "nickname_font_file": "ResourceHanRoundedCN-Bold.ttf",
+    "nickname_font_family": "YS18RoundedFont",
+    "fallback_font_stack": "'ResourceHanRoundedCN-Bold', 'Microsoft YaHei', sans-serif",
+    "default_nickname": "十岁签到甜品区",
+    "default_subtitle": "",
+    "base_font_size_mm": 64.0,
+    "max_chars_before_shrink": 8
+  },
+  "pieces": {
+    "main_board": {
+      "label": "主背景·黄白条纹雨棚探头玉桂狗与大粉蝴蝶结宽幅主板",
+      "short_label": "雨棚玉桂狗宽幅主板",
+      "display_dim": "240×172cm",
+      "install_mode": "落地支架",
+      "template_file": "ys18_main_board_template.svg",
+      "trim_width_mm": 2400.0,
+      "trim_height_mm": 1720.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 2420.0,
+      "canvas_height_mm": 1740.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 7.0,
+      "artwork_placed_mm": [
+        2361.27,
+        1688.0
+      ],
+      "cutline_outer_bbox_mm": [
+        2363.6,
+        1690.0
+      ],
+      "stand_note": "背面配双组落地加重支架/背景架；支持宽幅整体出片或按常规 120cm 幅宽居中无缝分拼",
+      "photo_slots": []
+    },
+    "standee_chef_cinnamoroll": {
+      "label": "右前·厨师帽手持打蛋器玉桂狗落地立牌",
+      "short_label": "厨师帽玉桂狗立牌",
+      "display_dim": "96×100cm",
+      "install_mode": "三角支架",
+      "template_file": "ys18_standee_chef_cinnamoroll_template.svg",
+      "trim_width_mm": 960.0,
+      "trim_height_mm": 1000.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 980.0,
+      "canvas_height_mm": 1020.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 8.0,
+      "artwork_placed_mm": [
+        917.08,
+        966.0
+      ],
+      "cutline_outer_bbox_mm": [
+        925.4,
+        975.4
+      ],
+      "stand_note": "背面配双槽落地 KT 板三角支架；耳朵与打蛋器空隙绝不掏空，保留完整顺滑连体白边",
+      "photo_slots": []
+    },
+    "standee_easel_welcome": {
+      "label": "左侧·波浪顶 Welcome Party 迎宾小板",
+      "short_label": "Welcome Party迎宾板",
+      "display_dim": "54×80cm",
+      "install_mode": "木质画架/支架",
+      "template_file": "ys18_standee_easel_welcome_template.svg",
+      "trim_width_mm": 540.0,
+      "trim_height_mm": 800.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 560.0,
+      "canvas_height_mm": 820.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 6.0,
+      "artwork_placed_mm": [
+        510.0,
+        768.0
+      ],
+      "cutline_outer_bbox_mm": [
+        518.1,
+        775.9
+      ],
+      "stand_note": "可配木质小画架或桌面/落地背板支架摆放在签到甜品台左侧",
+      "photo_slots": []
+    },
+    "standee_floor_cloud": {
+      "label": "右下·星星爱心奶油云朵地置小立牌",
+      "short_label": "星星爱心云朵立牌",
+      "display_dim": "68×40cm",
+      "install_mode": "三角支架",
+      "template_file": "ys18_standee_floor_cloud_template.svg",
+      "trim_width_mm": 680.0,
+      "trim_height_mm": 400.0,
+      "bleed_mm": 10.0,
+      "canvas_width_mm": 700.0,
+      "canvas_height_mm": 420.0,
+      "cutline_layer_id": "cutline_contour",
+      "cutline_type": "die_cut",
+      "cut_offset_mm": 7.0,
+      "artwork_placed_mm": [
+        643.81,
+        368.0
+      ],
+      "cutline_outer_bbox_mm": [
+        654.0,
+        378.2
+      ],
+      "stand_note": "背面配小型 KT 板三角支架地置摆放于厨师帽玉桂狗右前方",
+      "photo_slots": []
+    }
+  },
+  "extra_guide_sections": [
+    {
+      "title": "三、按需定制、宽幅分拼与交付内容边界",
+      "bullets": [
+        "岁数与尺寸按需微调：本款标配 10 岁成长宴签到甜品区主题（Happy 10th Birthday / Welcome / Sign in / Party），成交后支持按客户场地等比定制尺寸，亦可按需代改其他岁数或称呼。",
+        "宽幅主板分拼提示：主背景板（示范净尺寸 240×172cm）支持宽幅整体无缝出片，也支持快印店/广告加工店按常规 120cm 幅宽居中无缝分拼为左右两块制作。",
+        "交付内容边界：本套电子设计稿交付【仅含 4 块 KT 板高清印刷稿 + 1:1 闭合平滑外轮廓矢量刀线】（雨棚探头玉桂狗宽幅主板、右前厨师帽打蛋器玉桂狗落地立牌、左侧波浪顶 Welcome Party 迎宾小板、右下星星爱心云朵地置小立牌；画面内部及耳朵/打蛋器空隙均绝不掏空，保留完整顺滑连体白边）。实景效果图中的气球拱门、黄白条纹甜品台桌布、鲜花、伴手礼袋、木质小画架与发光数字「10」灯牌均为现场氛围搭配参考，不含于本电子设计稿交付范围内。"
+      ]
+    }
+  ],
+  "showcase": {
+    "width_px": 1080,
+    "height_px": 1440,
+    "aspect_ratio": "3:4",
+    "background_hex": "#FAF3E8",
+    "hide_fixed_dimensions": true
+  },
+  "delivery_security": {
+    "forbidden_extensions": [
+      ".fig",
+      ".json",
+      ".ttf",
+      ".otf",
+      ".woff",
+      ".woff2",
+      ".py",
+      ".md"
+    ],
+    "forbidden_name_fragments": [
+      "00_raw_ingest",
+      "01_ref",
+      "02_master",
+      "artwork",
+      "defaults",
+      "input_photos",
+      "manifest",
+      "master",
+      "order.json",
+      "qa_visual",
+      "raw",
+      "template"
+    ]
+  }
+}
